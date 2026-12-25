@@ -1,0 +1,76 @@
+{
+  "id": "install-env-policy",
+  "description": "Host environment policies distinguish tilde rejection, empty default, and empty rejection.",
+  "operation": "install",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall",
+      "args": [
+        "mcp",
+        "--scope",
+        "user"
+      ]
+    },
+    "hosts": [
+      "devin",
+      "crush",
+      "copilot"
+    ]
+  },
+  "sandbox": {
+    "env": {
+      "COPILOT_HOME": "~/.copilot",
+      "XDG_CONFIG_HOME": ""
+    }
+  },
+  "expected": {
+    "ok": false,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "copilot",
+        "outcome": "error",
+        "changed": false,
+        "error": "invalid-env"
+      },
+      {
+        "host": "crush",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "path": "~/.config/crush/crush.json",
+        "message": "installed crush (~/.config/crush/crush.json)"
+      },
+      {
+        "host": "devin",
+        "outcome": "error",
+        "changed": false,
+        "error": "invalid-env"
+      }
+    ],
+    "messagesContain": [
+      "error copilot: invalid-env",
+      "installed crush (~/.config/crush/crush.json)",
+      "error devin: invalid-env"
+    ],
+    "json": {
+      "home/.config/crush/crush.json": {
+        "mcp": {
+          "recall": {
+            "type": "stdio",
+            "command": "recall",
+            "args": [
+              "mcp",
+              "--scope",
+              "user"
+            ]
+          }
+        }
+      }
+    },
+    "commands": []
+  },
+  "$schema": "./cases.schema.json"
+}

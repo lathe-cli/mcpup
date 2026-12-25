@@ -1,0 +1,71 @@
+{
+  "id": "detect-indeterminate-formats",
+  "description": "Malformed, lossy, unreadable, and non-object configs report indeterminate with specific reasons.",
+  "operation": "detect",
+  "request": {
+    "server": {
+      "name": "recall"
+    },
+    "hosts": [
+      "amp",
+      "codex",
+      "cursor-agent",
+      "droid",
+      "hermes"
+    ]
+  },
+  "sandbox": {
+    "files": {
+      "home/.config/amp/settings.json": "{\n  // local settings\n  \"amp.mcpServers\": {\n    \"recall\": { \"command\": \"recall\" },\n  }\n}\n",
+      "home/.codex/config.toml": "[mcp_servers\n",
+      "home/.cursor/mcp.json": "{\"mcpServers\": {",
+      "home/.hermes/config.yaml": "mcp_servers: [\n"
+    },
+    "dirs": [
+      "home/.factory/mcp.json"
+    ]
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "amp",
+        "state": "indeterminate",
+        "changed": null,
+        "error": null,
+        "reason": "not-lossless"
+      },
+      {
+        "host": "codex",
+        "state": "indeterminate",
+        "changed": null,
+        "error": null,
+        "reason": "malformed-config"
+      },
+      {
+        "host": "cursor-agent",
+        "state": "indeterminate",
+        "changed": null,
+        "error": null,
+        "reason": "malformed-config"
+      },
+      {
+        "host": "droid",
+        "state": "indeterminate",
+        "changed": null,
+        "error": null,
+        "reason": "unreadable"
+      },
+      {
+        "host": "hermes",
+        "state": "indeterminate",
+        "changed": null,
+        "error": null,
+        "reason": "malformed-config"
+      }
+    ]
+  },
+  "$schema": "./cases.schema.json"
+}

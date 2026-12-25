@@ -1,0 +1,23 @@
+{
+  "id": "detect-gemini-requires-discovery",
+  "description": "gemini-cli config alone does not make the host discoverable without the binary or an absolute env directory.",
+  "operation": "detect",
+  "request": {
+    "server": {
+      "name": "recall"
+    },
+    "hosts": "auto"
+  },
+  "sandbox": {
+    "files": {
+      "home/.gemini/settings.json": "{\n  \"mcpServers\": {\n    \"recall\": {\n      \"command\": \"recall\"\n    }\n  }\n}\n"
+    }
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": []
+  },
+  "$schema": "./cases.schema.json"
+}

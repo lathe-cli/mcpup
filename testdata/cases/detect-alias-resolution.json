@@ -1,0 +1,64 @@
+{
+  "id": "detect-alias-resolution",
+  "description": "Host aliases resolve to canonical ids and results stay in catalog order.",
+  "operation": "detect",
+  "request": {
+    "server": {
+      "name": "recall"
+    },
+    "hosts": [
+      " Qwen-Code ",
+      "kiro-cli",
+      "hermes-agent",
+      "antigravity",
+      "gemini",
+      "cursor",
+      "cursor-agent"
+    ]
+  },
+  "sandbox": {},
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "agy",
+        "state": "missing",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "cursor-agent",
+        "state": "missing",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "gemini-cli",
+        "state": "missing",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "hermes",
+        "state": "missing",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "kiro",
+        "state": "missing",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "qwen",
+        "state": "missing",
+        "changed": null,
+        "error": null
+      }
+    ]
+  },
+  "$schema": "./cases.schema.json"
+}

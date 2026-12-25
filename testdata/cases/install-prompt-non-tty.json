@@ -1,0 +1,62 @@
+{
+  "id": "install-prompt-non-tty",
+  "description": "Terminal prompt mode does not prompt or read stdin when stdin and stdout are not TTYs.",
+  "operation": "install",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall",
+      "args": [
+        "mcp",
+        "--scope",
+        "user"
+      ]
+    },
+    "hosts": [
+      "cursor-agent"
+    ],
+    "prompt": "terminal"
+  },
+  "sandbox": {
+    "terminalInput": "n\n"
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "cursor-agent",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "path": "~/.cursor/mcp.json",
+        "message": "installed cursor-agent (~/.cursor/mcp.json)"
+      }
+    ],
+    "messagesContain": [
+      "installed cursor-agent (~/.cursor/mcp.json)"
+    ],
+    "messagesNotContain": [
+      "MCP hosts to update:",
+      "Canceled."
+    ],
+    "json": {
+      "home/.cursor/mcp.json": {
+        "mcpServers": {
+          "recall": {
+            "type": "stdio",
+            "command": "recall",
+            "args": [
+              "mcp",
+              "--scope",
+              "user"
+            ]
+          }
+        }
+      }
+    },
+    "commands": []
+  },
+  "$schema": "./cases.schema.json"
+}

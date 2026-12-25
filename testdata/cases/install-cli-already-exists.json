@@ -1,0 +1,115 @@
+{
+  "id": "install-cli-already-exists",
+  "description": "An already-exists CLI add is repaired by removing and retrying the add.",
+  "operation": "install",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall",
+      "args": [
+        "mcp",
+        "--scope",
+        "user"
+      ]
+    },
+    "hosts": [
+      "claude"
+    ]
+  },
+  "sandbox": {
+    "stubs": {
+      "claude": {
+        "responses": [
+          {
+            "stderr": "MCP server recall already exists\n",
+            "code": 1
+          },
+          {
+            "stdout": "Removed\n",
+            "code": 0
+          },
+          {
+            "stdout": "Added\n",
+            "code": 0
+          }
+        ]
+      }
+    }
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "claude",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "command": [
+          "claude",
+          "mcp",
+          "add",
+          "--scope",
+          "user",
+          "recall",
+          "--",
+          "recall",
+          "mcp",
+          "--scope",
+          "user"
+        ],
+        "message": "installed claude via cli"
+      }
+    ],
+    "messagesContain": [
+      "installed claude via cli"
+    ],
+    "commands": [
+      {
+        "argv": [
+          "claude",
+          "mcp",
+          "add",
+          "--scope",
+          "user",
+          "recall",
+          "--",
+          "recall",
+          "mcp",
+          "--scope",
+          "user"
+        ],
+        "stdin": ""
+      },
+      {
+        "argv": [
+          "claude",
+          "mcp",
+          "remove",
+          "recall",
+          "--scope",
+          "user"
+        ],
+        "stdin": ""
+      },
+      {
+        "argv": [
+          "claude",
+          "mcp",
+          "add",
+          "--scope",
+          "user",
+          "recall",
+          "--",
+          "recall",
+          "mcp",
+          "--scope",
+          "user"
+        ],
+        "stdin": ""
+      }
+    ]
+  },
+  "$schema": "./cases.schema.json"
+}

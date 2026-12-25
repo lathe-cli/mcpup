@@ -1,0 +1,35 @@
+{
+  "id": "detect-claude-config-dir",
+  "description": "CLAUDE_CONFIG_DIR redirects claude sources and enables the mcp.json source.",
+  "operation": "detect",
+  "request": {
+    "server": {
+      "name": "recall"
+    },
+    "hosts": [
+      "claude"
+    ]
+  },
+  "sandbox": {
+    "env": {
+      "CLAUDE_CONFIG_DIR": "{sandbox}/home/custom"
+    },
+    "files": {
+      "home/custom/mcp.json": "{\n  \"mcpServers\": {\n    \"recall\": {\n      \"command\": \"recall\"\n    }\n  }\n}\n"
+    }
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "claude",
+        "state": "configured",
+        "changed": null,
+        "error": null
+      }
+    ]
+  },
+  "$schema": "./cases.schema.json"
+}

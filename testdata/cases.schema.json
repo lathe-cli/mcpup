@@ -1,0 +1,463 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/lathe-cli/mcpup/testdata/cases.schema.json",
+  "title": "mcpup conformance case",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "description",
+    "operation",
+    "request",
+    "sandbox",
+    "expected"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "operation": {
+      "enum": [
+        "detect",
+        "install",
+        "uninstall"
+      ]
+    },
+    "request": {
+      "$ref": "#/$defs/request"
+    },
+    "sandbox": {
+      "$ref": "#/$defs/sandbox"
+    },
+    "expected": {
+      "$ref": "#/$defs/expected"
+    }
+  },
+  "$defs": {
+    "relativePath": {
+      "type": "string",
+      "pattern": "^(?!.*(?:^|/)\\.\\.?(?:/|$))[A-Za-z0-9._@+\\-]+(?:/[A-Za-z0-9._@+\\-]+)*$"
+    },
+    "basename": {
+      "type": "string",
+      "pattern": "^(?!\\.{1,2}$)[A-Za-z0-9._@+\\-]+$"
+    },
+    "envName": {
+      "enum": [
+        "CLAUDE_CONFIG_DIR",
+        "CODEBUDDY_CONFIG_DIR",
+        "CODEX_HOME",
+        "COPILOT_HOME",
+        "GEMINI_CLI_HOME",
+        "GROK_HOME",
+        "HERMES_HOME",
+        "JUNIE_HOME",
+        "KIMI_CODE_HOME",
+        "OPENCODE_CONFIG",
+        "OPENCODE_CONFIG_DIR",
+        "PI_CODING_AGENT_DIR",
+        "QODER_CONFIG_DIR",
+        "QWEN_HOME",
+        "RX_HOME",
+        "XDG_CONFIG_HOME"
+      ]
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "server"
+      ],
+      "properties": {
+        "server": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "executable": {
+              "type": "string"
+            },
+            "args": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "hosts": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "dryRun": {
+          "type": "boolean"
+        },
+        "prompt": {
+          "enum": [
+            "never",
+            "terminal",
+            "assume-tty"
+          ]
+        }
+      }
+    },
+    "stubResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stdout": {
+          "type": "string"
+        },
+        "stderr": {
+          "type": "string"
+        },
+        "code": {
+          "type": "integer"
+        }
+      }
+    },
+    "stub": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stdout": {
+          "type": "string"
+        },
+        "stderr": {
+          "type": "string"
+        },
+        "code": {
+          "type": "integer"
+        },
+        "responses": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/stubResponse"
+          }
+        }
+      }
+    },
+    "sandbox": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/sandboxPath"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "fileModes": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/sandboxPath"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/fileMode"
+          }
+        },
+        "dirs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sandboxPath"
+          }
+        },
+        "symlinks": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/sandboxPath"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/sandboxPath"
+          }
+        },
+        "stubs": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/basename"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/stub"
+          }
+        },
+        "env": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/envName"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^(?![A-Za-z]:|/)(?![\\s\\S]*\\\\)(?![\\s\\S]*//)(?![\\s\\S]*[\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200b-\\u200f\\u2028-\\u202e\\u2060-\\u206f\\ufeff\\ufff9-\\ufffb])(?!~(?!/|$))(?!.*(?:^|/)\\.\\.?(?:/|$))(?!\\{sandbox\\}(?!/))(?![\\s\\S]+\\{sandbox\\})(?!\\{sandbox\\}/(?![A-Za-z0-9._@+\\-]+(?:/[A-Za-z0-9._@+\\-]+)*$))(?!\\{sandbox\\}/[bB][iI][nN](?:/|$))(?:$|\\S(?:[\\s\\S]*\\S)?$)"
+          }
+        },
+        "unsetEnv": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/envName"
+          }
+        },
+        "cwd": {
+          "$ref": "#/$defs/sandboxPath"
+        },
+        "terminalInput": {
+          "type": "string"
+        }
+      }
+    },
+    "expectedResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "host"
+      ],
+      "properties": {
+        "host": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "configured",
+            "missing",
+            "indeterminate"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "outcome": {
+          "enum": [
+            "installed",
+            "uninstalled",
+            "unchanged",
+            "canceled",
+            "error"
+          ]
+        },
+        "changed": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "error": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "command": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "path": {
+          "type": "string"
+        }
+      }
+    },
+    "expectedCommand": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "argv"
+      ],
+      "properties": {
+        "argv": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "stdin": {
+          "type": "string"
+        }
+      }
+    },
+    "expected": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        },
+        "canceled": {
+          "type": "boolean"
+        },
+        "error": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "exitCode": {
+          "type": "integer"
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/expectedResult"
+          }
+        },
+        "messagesContain": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "messagesNotContain": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "commands": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/expectedCommand"
+          }
+        },
+        "files": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/relativePath"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "fileModes": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/relativePath"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/fileMode"
+          }
+        },
+        "json": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/relativePath"
+          },
+          "additionalProperties": true
+        },
+        "absent": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/relativePath"
+          }
+        },
+        "symlinks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/relativePath"
+          }
+        }
+      }
+    },
+    "sandboxPath": {
+      "type": "string",
+      "pattern": "^(?![bB][iI][nN](?:/|$))(?!.*(?:^|/)\\.\\.?(?:/|$))[A-Za-z0-9._@+\\-]+(?:/[A-Za-z0-9._@+\\-]+)*$"
+    },
+    "fileMode": {
+      "type": "integer",
+      "enum": [
+        0,
+        2,
+        4,
+        6,
+        16,
+        18,
+        20,
+        22,
+        32,
+        34,
+        36,
+        38,
+        48,
+        50,
+        52,
+        54,
+        128,
+        130,
+        132,
+        134,
+        144,
+        146,
+        148,
+        150,
+        160,
+        162,
+        164,
+        166,
+        176,
+        178,
+        180,
+        182,
+        256,
+        258,
+        260,
+        262,
+        272,
+        274,
+        276,
+        278,
+        288,
+        290,
+        292,
+        294,
+        304,
+        306,
+        308,
+        310,
+        384,
+        386,
+        388,
+        390,
+        400,
+        402,
+        404,
+        406,
+        416,
+        418,
+        420,
+        422,
+        432,
+        434,
+        436,
+        438
+      ]
+    }
+  }
+}

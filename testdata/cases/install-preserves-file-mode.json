@@ -1,0 +1,60 @@
+{
+  "id": "install-preserves-file-mode",
+  "description": "Installing into an existing config preserves its permission mode.",
+  "operation": "install",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall",
+      "args": [
+        "mcp"
+      ]
+    },
+    "hosts": [
+      "cursor-agent"
+    ]
+  },
+  "sandbox": {
+    "files": {
+      "home/.cursor/mcp.json": "{\n  \"mcpServers\": {\n    \"other\": {\n      \"command\": \"keep\"\n    }\n  }\n}\n"
+    },
+    "fileModes": {
+      "home/.cursor/mcp.json": 384
+    }
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "cursor-agent",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "path": "~/.cursor/mcp.json"
+      }
+    ],
+    "fileModes": {
+      "home/.cursor/mcp.json": 384
+    },
+    "json": {
+      "home/.cursor/mcp.json": {
+        "mcpServers": {
+          "other": {
+            "command": "keep"
+          },
+          "recall": {
+            "type": "stdio",
+            "command": "recall",
+            "args": [
+              "mcp"
+            ]
+          }
+        }
+      }
+    },
+    "commands": []
+  },
+  "$schema": "./cases.schema.json"
+}

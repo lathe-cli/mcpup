@@ -1,0 +1,222 @@
+{
+  "id": "install-cli-hosts",
+  "description": "CLI hosts install through their native commands with '--' before the executable and hermes stdin.",
+  "operation": "install",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall",
+      "args": [
+        "mcp",
+        "--scope",
+        "user"
+      ]
+    },
+    "hosts": [
+      "hermes",
+      "grok",
+      "codex",
+      "claude",
+      "agy"
+    ]
+  },
+  "sandbox": {
+    "stubs": {
+      "agy": {},
+      "claude": {},
+      "codex": {},
+      "grok": {},
+      "hermes": {
+        "stdout": "saved 'recall'\n"
+      }
+    }
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "agy",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "command": [
+          "agy",
+          "mcp",
+          "add",
+          "recall",
+          "--",
+          "recall",
+          "mcp",
+          "--scope",
+          "user"
+        ],
+        "message": "installed agy via cli"
+      },
+      {
+        "host": "claude",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "command": [
+          "claude",
+          "mcp",
+          "add",
+          "--scope",
+          "user",
+          "recall",
+          "--",
+          "recall",
+          "mcp",
+          "--scope",
+          "user"
+        ],
+        "message": "installed claude via cli"
+      },
+      {
+        "host": "codex",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "command": [
+          "codex",
+          "mcp",
+          "add",
+          "recall",
+          "--",
+          "recall",
+          "mcp",
+          "--scope",
+          "user"
+        ],
+        "message": "installed codex via cli"
+      },
+      {
+        "host": "grok",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "command": [
+          "grok",
+          "mcp",
+          "add",
+          "--scope",
+          "user",
+          "recall",
+          "--",
+          "recall",
+          "mcp",
+          "--scope",
+          "user"
+        ],
+        "message": "installed grok via cli"
+      },
+      {
+        "host": "hermes",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "command": [
+          "hermes",
+          "mcp",
+          "add",
+          "recall",
+          "--",
+          "recall",
+          "mcp",
+          "--scope",
+          "user"
+        ],
+        "message": "installed hermes via cli"
+      }
+    ],
+    "messagesContain": [
+      "installed agy via cli",
+      "installed claude via cli",
+      "installed codex via cli",
+      "installed grok via cli",
+      "installed hermes via cli"
+    ],
+    "commands": [
+      {
+        "argv": [
+          "agy",
+          "mcp",
+          "add",
+          "recall",
+          "--",
+          "recall",
+          "mcp",
+          "--scope",
+          "user"
+        ],
+        "stdin": ""
+      },
+      {
+        "argv": [
+          "claude",
+          "mcp",
+          "add",
+          "--scope",
+          "user",
+          "recall",
+          "--",
+          "recall",
+          "mcp",
+          "--scope",
+          "user"
+        ],
+        "stdin": ""
+      },
+      {
+        "argv": [
+          "codex",
+          "mcp",
+          "add",
+          "recall",
+          "--",
+          "recall",
+          "mcp",
+          "--scope",
+          "user"
+        ],
+        "stdin": ""
+      },
+      {
+        "argv": [
+          "grok",
+          "mcp",
+          "add",
+          "--scope",
+          "user",
+          "recall",
+          "--",
+          "recall",
+          "mcp",
+          "--scope",
+          "user"
+        ],
+        "stdin": ""
+      },
+      {
+        "argv": [
+          "hermes",
+          "mcp",
+          "add",
+          "recall",
+          "--",
+          "recall",
+          "mcp",
+          "--scope",
+          "user"
+        ],
+        "stdin": "\n"
+      }
+    ],
+    "absent": [
+      "home/.gemini/config/mcp_config.json"
+    ]
+  },
+  "$schema": "./cases.schema.json"
+}

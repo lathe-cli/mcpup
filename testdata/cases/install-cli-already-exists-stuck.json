@@ -1,0 +1,83 @@
+{
+  "id": "install-cli-already-exists-stuck",
+  "description": "A CLI add that still reports already-exists after remove and retry fails with already-exists.",
+  "operation": "install",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall",
+      "args": [
+        "mcp",
+        "--scope",
+        "user"
+      ]
+    },
+    "hosts": [
+      "codex"
+    ]
+  },
+  "sandbox": {
+    "stubs": {
+      "codex": {
+        "stderr": "MCP server 'recall' already exists\n",
+        "code": 1
+      }
+    }
+  },
+  "expected": {
+    "ok": false,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "codex",
+        "outcome": "error",
+        "changed": false,
+        "error": "already-exists"
+      }
+    ],
+    "messagesContain": [
+      "error codex: already-exists"
+    ],
+    "commands": [
+      {
+        "argv": [
+          "codex",
+          "mcp",
+          "add",
+          "recall",
+          "--",
+          "recall",
+          "mcp",
+          "--scope",
+          "user"
+        ],
+        "stdin": ""
+      },
+      {
+        "argv": [
+          "codex",
+          "mcp",
+          "remove",
+          "recall"
+        ],
+        "stdin": ""
+      },
+      {
+        "argv": [
+          "codex",
+          "mcp",
+          "add",
+          "recall",
+          "--",
+          "recall",
+          "mcp",
+          "--scope",
+          "user"
+        ],
+        "stdin": ""
+      }
+    ]
+  },
+  "$schema": "./cases.schema.json"
+}

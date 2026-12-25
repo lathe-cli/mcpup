@@ -1,0 +1,48 @@
+{
+  "id": "detect-custom-hosts-missing",
+  "description": "Custom container hosts report missing when containers exist without the server.",
+  "operation": "detect",
+  "request": {
+    "server": {
+      "name": "recall"
+    },
+    "hosts": [
+      "amp",
+      "crush",
+      "opencode"
+    ]
+  },
+  "sandbox": {
+    "files": {
+      "home/.config/amp/settings.json": "{\n  \"amp.mcpServers\": {}\n}\n",
+      "home/.config/crush/crush.json": "{\n  \"mcp\": {}\n}\n",
+      "home/.config/opencode/opencode.json": "{\n  \"mcp\": {}\n}\n"
+    }
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "amp",
+        "state": "missing",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "crush",
+        "state": "missing",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "opencode",
+        "state": "missing",
+        "changed": null,
+        "error": null
+      }
+    ]
+  },
+  "$schema": "./cases.schema.json"
+}

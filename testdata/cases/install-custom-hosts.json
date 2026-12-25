@@ -1,0 +1,101 @@
+{
+  "id": "install-custom-hosts",
+  "description": "Installing into custom container hosts writes literal amp.mcpServers, crush mcp, and opencode local entries.",
+  "operation": "install",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall",
+      "args": [
+        "mcp",
+        "--scope",
+        "user"
+      ]
+    },
+    "hosts": [
+      "opencode",
+      "amp",
+      "crush"
+    ]
+  },
+  "sandbox": {},
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "amp",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "path": "~/.config/amp/settings.json",
+        "message": "installed amp (~/.config/amp/settings.json)"
+      },
+      {
+        "host": "crush",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "path": "~/.config/crush/crush.json",
+        "message": "installed crush (~/.config/crush/crush.json)"
+      },
+      {
+        "host": "opencode",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "path": "~/.config/opencode/opencode.json",
+        "message": "installed opencode (~/.config/opencode/opencode.json)"
+      }
+    ],
+    "messagesContain": [
+      "installed amp (~/.config/amp/settings.json)",
+      "installed crush (~/.config/crush/crush.json)",
+      "installed opencode (~/.config/opencode/opencode.json)"
+    ],
+    "json": {
+      "home/.config/amp/settings.json": {
+        "amp.mcpServers": {
+          "recall": {
+            "command": "recall",
+            "args": [
+              "mcp",
+              "--scope",
+              "user"
+            ]
+          }
+        }
+      },
+      "home/.config/crush/crush.json": {
+        "mcp": {
+          "recall": {
+            "type": "stdio",
+            "command": "recall",
+            "args": [
+              "mcp",
+              "--scope",
+              "user"
+            ]
+          }
+        }
+      },
+      "home/.config/opencode/opencode.json": {
+        "mcp": {
+          "recall": {
+            "type": "local",
+            "command": [
+              "recall",
+              "mcp",
+              "--scope",
+              "user"
+            ],
+            "enabled": true
+          }
+        }
+      }
+    },
+    "commands": []
+  },
+  "$schema": "./cases.schema.json"
+}

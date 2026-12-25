@@ -1,0 +1,45 @@
+{
+  "id": "install-cli-preflight-malformed",
+  "description": "A malformed config file for a CLI host blocks the install before the binary runs.",
+  "operation": "install",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall",
+      "args": [
+        "mcp",
+        "--scope",
+        "user"
+      ]
+    },
+    "hosts": [
+      "codex"
+    ]
+  },
+  "sandbox": {
+    "stubs": {
+      "codex": {}
+    },
+    "files": {
+      "home/.codex/config.toml": "[mcp_servers\n"
+    }
+  },
+  "expected": {
+    "ok": false,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "codex",
+        "outcome": "error",
+        "changed": false,
+        "error": "invalid-config"
+      }
+    ],
+    "messagesContain": [
+      "error codex: invalid-config"
+    ],
+    "commands": []
+  },
+  "$schema": "./cases.schema.json"
+}

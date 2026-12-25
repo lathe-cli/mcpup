@@ -1,0 +1,33 @@
+{
+  "id": "detect-junie-env-dir",
+  "description": "JUNIE_HOME makes junie discoverable without a binary or the default directory.",
+  "operation": "detect",
+  "request": {
+    "server": {
+      "name": "recall"
+    },
+    "hosts": "auto"
+  },
+  "sandbox": {
+    "env": {
+      "JUNIE_HOME": "{sandbox}/home/junie-custom"
+    },
+    "dirs": [
+      "home/junie-custom"
+    ]
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "junie",
+        "state": "missing",
+        "changed": null,
+        "error": null
+      }
+    ]
+  },
+  "$schema": "./cases.schema.json"
+}

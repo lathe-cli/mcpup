@@ -1,0 +1,68 @@
+{
+  "id": "detect-auto-selection",
+  "description": "Auto detection selects hosts by binary, desktop path, or auto-discovery rule in catalog order.",
+  "operation": "detect",
+  "request": {
+    "server": {
+      "name": "recall"
+    },
+    "hosts": "auto"
+  },
+  "sandbox": {
+    "stubs": {
+      "codebuddy": {},
+      "cursor-agent": {},
+      "gemini": {}
+    },
+    "files": {
+      "home/.config/amp/settings.json": "{\n  \"amp.mcpServers\": {\n    \"recall\": {\n      \"command\": \"recall\"\n    }\n  }\n}\n",
+      "home/.claude.json": "{\n  \"mcpServers\": {\n    \"recall\": {\n      \"command\": \"recall\"\n    }\n  }\n}\n",
+      "home/.codebuddy/.mcp.json": "{\n  \"mcpServers\": {\n    \"recall\": {\n      \"type\": \"stdio\",\n      \"command\": \"recall\"\n    }\n  }\n}\n",
+      "home/.factory/mcp.json": "{\n  \"mcpServers\": {}\n}\n"
+    }
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "amp",
+        "state": "configured",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "claude",
+        "state": "configured",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "codebuddy",
+        "state": "configured",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "cursor-agent",
+        "state": "missing",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "droid",
+        "state": "missing",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "gemini-cli",
+        "state": "missing",
+        "changed": null,
+        "error": null
+      }
+    ]
+  },
+  "$schema": "./cases.schema.json"
+}

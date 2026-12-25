@@ -1,0 +1,32 @@
+{
+  "id": "detect-readonly-jsonc",
+  "description": "Read-only claude config accepts JSONC comments and trailing commas.",
+  "operation": "detect",
+  "request": {
+    "server": {
+      "name": "recall"
+    },
+    "hosts": [
+      "claude"
+    ]
+  },
+  "sandbox": {
+    "files": {
+      "home/.claude.json": "{\n  // user settings\n  \"mcpServers\": {\n    \"recall\": { \"type\": \"stdio\", \"command\": \"recall\" },\n  },\n}\n"
+    }
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "claude",
+        "state": "configured",
+        "changed": null,
+        "error": null
+      }
+    ]
+  },
+  "$schema": "./cases.schema.json"
+}

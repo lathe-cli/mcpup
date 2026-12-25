@@ -1,0 +1,78 @@
+{
+  "id": "uninstall-cli-failure",
+  "description": "A CLI remove failure without a not-found marker reports command-failed, including command-not-found text that names the server.",
+  "operation": "uninstall",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall",
+      "args": [
+        "mcp",
+        "--scope",
+        "user"
+      ]
+    },
+    "hosts": [
+      "grok",
+      "codex"
+    ]
+  },
+  "sandbox": {
+    "stubs": {
+      "codex": {
+        "stderr": "boom\n",
+        "code": 1
+      },
+      "grok": {
+        "stderr": "recall: command not found\n",
+        "code": 1
+      }
+    }
+  },
+  "expected": {
+    "ok": false,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "codex",
+        "outcome": "error",
+        "changed": false,
+        "error": "command-failed"
+      },
+      {
+        "host": "grok",
+        "outcome": "error",
+        "changed": false,
+        "error": "command-failed"
+      }
+    ],
+    "messagesContain": [
+      "error codex: command-failed",
+      "error grok: command-failed"
+    ],
+    "commands": [
+      {
+        "argv": [
+          "codex",
+          "mcp",
+          "remove",
+          "recall"
+        ],
+        "stdin": ""
+      },
+      {
+        "argv": [
+          "grok",
+          "mcp",
+          "remove",
+          "--scope",
+          "user",
+          "recall"
+        ],
+        "stdin": ""
+      }
+    ]
+  },
+  "$schema": "./cases.schema.json"
+}

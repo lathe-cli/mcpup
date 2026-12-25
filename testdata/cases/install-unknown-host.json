@@ -1,0 +1,29 @@
+{
+  "id": "install-unknown-host",
+  "description": "An unknown host name fails the whole request with unknown-host before any host runs.",
+  "operation": "install",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall",
+      "args": [
+        "mcp",
+        "--scope",
+        "user"
+      ]
+    },
+    "hosts": [
+      "cursor-agent",
+      "nope"
+    ]
+  },
+  "sandbox": {},
+  "expected": {
+    "ok": false,
+    "canceled": false,
+    "error": "unknown-host",
+    "results": [],
+    "messagesContain": []
+  },
+  "$schema": "./cases.schema.json"
+}

@@ -1,0 +1,37 @@
+{
+  "id": "install-io-error",
+  "description": "A writable configuration path that cannot be read as a file reports io-error.",
+  "operation": "install",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall"
+    },
+    "hosts": [
+      "droid"
+    ]
+  },
+  "sandbox": {
+    "dirs": [
+      "home/.factory/mcp.json"
+    ]
+  },
+  "expected": {
+    "ok": false,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "droid",
+        "outcome": "error",
+        "changed": false,
+        "error": "io-error"
+      }
+    ],
+    "messagesContain": [
+      "error droid: io-error"
+    ],
+    "commands": []
+  },
+  "$schema": "./cases.schema.json"
+}

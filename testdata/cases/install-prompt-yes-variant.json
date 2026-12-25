@@ -1,0 +1,62 @@
+{
+  "id": "install-prompt-yes-variant",
+  "description": "The prompt accepts trimmed case-insensitive yes.",
+  "operation": "install",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall",
+      "args": [
+        "mcp",
+        "--scope",
+        "user"
+      ]
+    },
+    "hosts": [
+      "cursor-agent"
+    ],
+    "prompt": "assume-tty"
+  },
+  "sandbox": {
+    "terminalInput": "  Yes  \n"
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "cursor-agent",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "path": "~/.cursor/mcp.json",
+        "message": "installed cursor-agent (~/.cursor/mcp.json)"
+      }
+    ],
+    "messagesContain": [
+      "Install MCP server 'recall' for cursor-agent? [y/N]",
+      "installed cursor-agent (~/.cursor/mcp.json)"
+    ],
+    "messagesNotContain": [
+      "Canceled."
+    ],
+    "json": {
+      "home/.cursor/mcp.json": {
+        "mcpServers": {
+          "recall": {
+            "type": "stdio",
+            "command": "recall",
+            "args": [
+              "mcp",
+              "--scope",
+              "user"
+            ]
+          }
+        }
+      }
+    },
+    "commands": []
+  },
+  "$schema": "./cases.schema.json"
+}

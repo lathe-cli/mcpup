@@ -1,0 +1,33 @@
+{
+  "id": "detect-opencode-layered",
+  "description": "An existing opencode.jsonc makes opencode indeterminate because JSONC cannot be updated losslessly.",
+  "operation": "detect",
+  "request": {
+    "server": {
+      "name": "recall"
+    },
+    "hosts": [
+      "opencode"
+    ]
+  },
+  "sandbox": {
+    "files": {
+      "home/.config/opencode/opencode.jsonc": "{\n  \"mcp\": {}\n}\n"
+    }
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "opencode",
+        "state": "indeterminate",
+        "changed": null,
+        "error": null,
+        "reason": "not-lossless"
+      }
+    ]
+  },
+  "$schema": "./cases.schema.json"
+}

@@ -1,0 +1,33 @@
+{
+  "id": "detect-gemini-env-dir",
+  "description": "A GEMINI_CLI_HOME directory expands a leading tilde and makes gemini-cli discoverable without a binary.",
+  "operation": "detect",
+  "request": {
+    "server": {
+      "name": "recall"
+    },
+    "hosts": "auto"
+  },
+  "sandbox": {
+    "env": {
+      "GEMINI_CLI_HOME": "~/gemini-home"
+    },
+    "files": {
+      "home/gemini-home/.gemini/settings.json": "{\n  \"mcpServers\": {\n    \"recall\": {\n      \"command\": \"recall\"\n    }\n  }\n}\n"
+    }
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "gemini-cli",
+        "state": "configured",
+        "changed": null,
+        "error": null
+      }
+    ]
+  },
+  "$schema": "./cases.schema.json"
+}

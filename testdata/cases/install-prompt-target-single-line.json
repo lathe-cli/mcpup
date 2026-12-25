@@ -1,0 +1,43 @@
+{
+  "id": "install-prompt-target-single-line",
+  "description": "The prompt target line replaces control characters in the target with spaces.",
+  "operation": "install",
+  "request": {
+    "server": {
+      "name": "safe",
+      "executable": "evil\nfake"
+    },
+    "hosts": [
+      "claude"
+    ],
+    "prompt": "assume-tty"
+  },
+  "sandbox": {
+    "stubs": {
+      "claude": {}
+    },
+    "terminalInput": "\n"
+  },
+  "expected": {
+    "ok": true,
+    "canceled": true,
+    "error": null,
+    "results": [
+      {
+        "host": "claude",
+        "outcome": "canceled",
+        "changed": false,
+        "error": null
+      }
+    ],
+    "messagesContain": [
+      "  - claude (claude mcp add --scope user safe -- 'evil fake')",
+      "Canceled."
+    ],
+    "messagesNotContain": [
+      "evil\nfake"
+    ],
+    "commands": []
+  },
+  "$schema": "./cases.schema.json"
+}

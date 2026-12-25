@@ -1,0 +1,51 @@
+{
+  "id": "detect-malformed-container",
+  "description": "Non-object roots and containers report indeterminate invalid-config.",
+  "operation": "detect",
+  "request": {
+    "server": {
+      "name": "recall"
+    },
+    "hosts": [
+      "cursor-agent",
+      "junie",
+      "opencode"
+    ]
+  },
+  "sandbox": {
+    "files": {
+      "home/.cursor/mcp.json": "{\n  \"mcpServers\": []\n}\n",
+      "home/.junie/mcp/mcp.json": "[]\n",
+      "home/.config/opencode/opencode.json": "{\n  \"mcp\": {\n    \"servers\": \"nope\"\n  }\n}\n"
+    }
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "cursor-agent",
+        "state": "indeterminate",
+        "changed": null,
+        "error": null,
+        "reason": "invalid-config"
+      },
+      {
+        "host": "junie",
+        "state": "indeterminate",
+        "changed": null,
+        "error": null,
+        "reason": "invalid-config"
+      },
+      {
+        "host": "opencode",
+        "state": "indeterminate",
+        "changed": null,
+        "error": null,
+        "reason": "invalid-config"
+      }
+    ]
+  },
+  "$schema": "./cases.schema.json"
+}

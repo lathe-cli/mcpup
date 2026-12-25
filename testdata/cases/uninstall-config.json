@@ -1,0 +1,67 @@
+{
+  "id": "uninstall-config",
+  "description": "Uninstall removes only the target server from JSON configs and preserves other servers.",
+  "operation": "uninstall",
+  "request": {
+    "server": {
+      "name": "recall"
+    },
+    "hosts": [
+      "cursor-agent",
+      "copilot"
+    ]
+  },
+  "sandbox": {
+    "files": {
+      "home/.config/amp/settings.json": "{\n  \"amp.mcpServers\": {\n    \"recall\": {\n      \"command\": \"recall\"\n    }\n  }\n}\n",
+      "home/.copilot/mcp-config.json": "{\n  \"mcpServers\": {\n    \"recall\": {\n      \"type\": \"local\",\n      \"command\": \"recall\"\n    },\n    \"other\": {\n      \"type\": \"local\",\n      \"command\": \"other\"\n    }\n  }\n}\n",
+      "home/.cursor/mcp.json": "{\n  \"mcpServers\": {\n    \"recall\": {\n      \"command\": \"recall\"\n    },\n    \"other\": {\n      \"command\": \"other\"\n    }\n  }\n}\n"
+    }
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "copilot",
+        "outcome": "uninstalled",
+        "changed": true,
+        "error": null,
+        "path": "~/.copilot/mcp-config.json",
+        "message": "uninstalled copilot (~/.copilot/mcp-config.json)"
+      },
+      {
+        "host": "cursor-agent",
+        "outcome": "uninstalled",
+        "changed": true,
+        "error": null,
+        "path": "~/.cursor/mcp.json",
+        "message": "uninstalled cursor-agent (~/.cursor/mcp.json)"
+      }
+    ],
+    "messagesContain": [
+      "uninstalled copilot (~/.copilot/mcp-config.json)",
+      "uninstalled cursor-agent (~/.cursor/mcp.json)"
+    ],
+    "json": {
+      "home/.copilot/mcp-config.json": {
+        "mcpServers": {
+          "other": {
+            "type": "local",
+            "command": "other"
+          }
+        }
+      },
+      "home/.cursor/mcp.json": {
+        "mcpServers": {
+          "other": {
+            "command": "other"
+          }
+        }
+      }
+    },
+    "commands": []
+  },
+  "$schema": "./cases.schema.json"
+}

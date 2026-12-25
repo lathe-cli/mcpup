@@ -1,0 +1,45 @@
+{
+  "id": "install-opencode-jsonc-indeterminate",
+  "description": "An existing opencode.jsonc blocks install with not-lossless and no file is written.",
+  "operation": "install",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall",
+      "args": [
+        "mcp",
+        "--scope",
+        "user"
+      ]
+    },
+    "hosts": [
+      "opencode"
+    ]
+  },
+  "sandbox": {
+    "files": {
+      "home/.config/opencode/opencode.jsonc": "{\n  // layered\n  \"mcp\": {}\n}\n"
+    }
+  },
+  "expected": {
+    "ok": false,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "opencode",
+        "outcome": "error",
+        "changed": false,
+        "error": "not-lossless"
+      }
+    ],
+    "messagesContain": [
+      "error opencode: not-lossless"
+    ],
+    "absent": [
+      "home/.config/opencode/opencode.json"
+    ],
+    "commands": []
+  },
+  "$schema": "./cases.schema.json"
+}

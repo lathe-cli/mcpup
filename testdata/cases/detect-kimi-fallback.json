@@ -1,0 +1,30 @@
+{
+  "id": "detect-kimi-fallback",
+  "description": "The legacy kimi config path is read when KIMI_CODE_HOME is unset.",
+  "operation": "detect",
+  "request": {
+    "server": {
+      "name": "recall"
+    },
+    "hosts": "kimi"
+  },
+  "sandbox": {
+    "files": {
+      "home/.kimi/mcp.json": "{\n  \"mcpServers\": {\n    \"recall\": {\n      \"command\": \"recall\"\n    }\n  }\n}\n"
+    }
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "kimi",
+        "state": "configured",
+        "changed": null,
+        "error": null
+      }
+    ]
+  },
+  "$schema": "./cases.schema.json"
+}

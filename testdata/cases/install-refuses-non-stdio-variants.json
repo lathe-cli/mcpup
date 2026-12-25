@@ -1,0 +1,110 @@
+{
+  "id": "install-refuses-non-stdio-variants",
+  "description": "Install detects url keys, non-stdio transport values, and non-stdio type values.",
+  "operation": "install",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall",
+      "args": [
+        "mcp",
+        "--scope",
+        "user"
+      ]
+    },
+    "hosts": [
+      "qoder",
+      "droid",
+      "devin",
+      "cursor-agent",
+      "amp"
+    ]
+  },
+  "sandbox": {
+    "files": {
+      "home/.config/amp/settings.json": "{\n  \"amp.mcpServers\": {\n    \"recall\": {\n      \"command\": \"x\",\n      \"type\": \"http\"\n    }\n  }\n}\n",
+      "home/.cursor/mcp.json": "{\n  \"mcpServers\": {\n    \"recall\": {\n      \"httpUrl\": \"https://example.test/mcp\"\n    }\n  }\n}\n",
+      "home/.config/devin/mcp_config.json": "{\n  \"mcpServers\": {\n    \"recall\": {\n      \"transport\": \"sse\",\n      \"command\": \"x\"\n    }\n  }\n}\n",
+      "home/.factory/mcp.json": "{\n  \"mcpServers\": {\n    \"recall\": {\n      \"serverUrl\": \"https://example.test/mcp\"\n    }\n  }\n}\n",
+      "home/.qoder/settings.json": "{\n  \"mcpServers\": {\n    \"recall\": {\n      \"qoder_url\": \"https://example.test/mcp\"\n    }\n  }\n}\n"
+    }
+  },
+  "expected": {
+    "ok": false,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "amp",
+        "outcome": "error",
+        "changed": false,
+        "error": "non-stdio-transport"
+      },
+      {
+        "host": "cursor-agent",
+        "outcome": "error",
+        "changed": false,
+        "error": "non-stdio-transport"
+      },
+      {
+        "host": "devin",
+        "outcome": "error",
+        "changed": false,
+        "error": "non-stdio-transport"
+      },
+      {
+        "host": "droid",
+        "outcome": "error",
+        "changed": false,
+        "error": "non-stdio-transport"
+      },
+      {
+        "host": "qoder",
+        "outcome": "error",
+        "changed": false,
+        "error": "non-stdio-transport"
+      }
+    ],
+    "json": {
+      "home/.config/amp/settings.json": {
+        "amp.mcpServers": {
+          "recall": {
+            "command": "x",
+            "type": "http"
+          }
+        }
+      },
+      "home/.cursor/mcp.json": {
+        "mcpServers": {
+          "recall": {
+            "httpUrl": "https://example.test/mcp"
+          }
+        }
+      },
+      "home/.config/devin/mcp_config.json": {
+        "mcpServers": {
+          "recall": {
+            "transport": "sse",
+            "command": "x"
+          }
+        }
+      },
+      "home/.factory/mcp.json": {
+        "mcpServers": {
+          "recall": {
+            "serverUrl": "https://example.test/mcp"
+          }
+        }
+      },
+      "home/.qoder/settings.json": {
+        "mcpServers": {
+          "recall": {
+            "qoder_url": "https://example.test/mcp"
+          }
+        }
+      }
+    },
+    "commands": []
+  },
+  "$schema": "./cases.schema.json"
+}

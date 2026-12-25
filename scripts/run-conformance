@@ -1,0 +1,570 @@
+#!/usr/bin/env node
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { validate } from "./schema-validate.mjs";
+import { allowedEnvForCatalog, loadCases, runCases, runCase } from "./conformance.mjs";
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const args = new Set(process.argv.slice(2));
+const flags = {
+  keepSandbox: args.has("--keep-sandbox"),
+  noFaults: args.has("--no-faults"),
+  noCleanRoom: args.has("--no-clean-room"),
+};
+
+const problems = [];
+function reportProblem(label, detail) {
+  problems.push(`${label}: ${detail}`);
+  console.log(`FAIL ${label}${detail ? `\n  ${detail}` : ""}`);
+}
+
+function readJson(file) {
+  return JSON.parse(fs.readFileSync(file, "utf8"));
+}
+
+function validateSchema(label, schema, value) {
+  const errors = validate(schema, value);
+  if (errors.length > 0) {
+    reportProblem(label, errors.slice(0, 20).join("\n  "));
+    return false;
+  }
+  console.log(`ok   schema ${label}`);
+  return true;
+}
+
+function cargo(argsList, cwd = repoRoot) {
+  const run = spawnSync("cargo", argsList, { cwd, stdio: "inherit" });
+  if (run.error) throw new Error(run.error.message);
+  return run.status === 0;
+}
+
+const hostsSchema = readJson(path.join(repoRoot, "spec", "hosts.schema.json"));
+const catalog = readJson(path.join(repoRoot, "spec", "hosts.json"));
+validateSchema("spec/hosts.json", hostsSchema, catalog);
+
+const casesDir = path.join(repoRoot, "testdata", "cases");
+const casesSchema = readJson(path.join(repoRoot, "testdata", "cases.schema.json"));
+const cases = loadCases(casesDir);
+const seenIds = new Map();
+for (const item of cases) {
+  const expectedName = `${item.data.id}.json`;
+  if (item.file !== expectedName) {
+    reportProblem(`case ${item.file}`, `id ${item.data.id} does not match filename`);
+  }
+  if (seenIds.has(item.data.id)) {
+    reportProblem(`case ${item.file}`, `duplicate id ${item.data.id}`);
+  }
+  seenIds.set(item.data.id, item);
+  validateSchema(`testdata/cases/${item.file}`, casesSchema, item.data);
+}
+const covered = new Set();
+for (const item of cases) {
+  for (const result of item.data.expected?.results ?? []) {
+    covered.add(result.host);
+  }
+}
+for (const host of catalog.hosts) {
+  if (!covered.has(host.id)) {
+    reportProblem("host coverage", `no conformance case expects a result for host ${host.id}`);
+  }
+}
+if (problems.length === 0) {
+  console.log(`ok   ${cases.length} cases cover ${catalog.hosts.length} hosts`);
+}
+
+const binaryPath = path.join(repoRoot, "rust", "target", "debug", "mcpup");
+const manifestPath = path.join(repoRoot, "rust", "Cargo.toml");
+
+function printFailures(results) {
+  for (const outcome of results) {
+    if (outcome.passed) {
+      console.log(`ok   ${outcome.id}`);
+    } else {
+      console.log(`FAIL ${outcome.id} (${outcome.file})`);
+      for (const failure of outcome.failures) {
+        console.log(`  ${failure.replace(/\n/g, "\n  ")}`);
+      }
+      if (outcome.sandboxRoot && fs.existsSync(outcome.sandboxRoot)) {
+        console.log(`  sandbox kept: ${outcome.sandboxRoot}`);
+      }
+    }
+  }
+}
+
+function runGoldenSuite(binary, label, options = {}) {
+  const { cases: suiteCases = cases, ...runOptions } = options;
+  const results = runCases(binary, suiteCases, { keepSandbox: flags.keepSandbox, ...runOptions });
+  printFailures(results);
+  const failed = results.filter((item) => !item.passed);
+  if (failed.length > 0) {
+    reportProblem(label, `${failed.length} case(s) failed: ${failed.map((item) => item.id).join(", ")}`);
+  }
+  return results;
+}
+
+function checkProtocol(binary) {
+  const usage = spawnSync(binary, [], { encoding: "utf8" });
+  if (usage.status !== 2 || !/usage:/i.test(usage.stderr ?? "")) {
+    reportProblem("protocol", `no-argument call exited ${usage.status} with stderr ${JSON.stringify(usage.stderr)}`);
+  }
+  const wrong = spawnSync(binary, ["bogus"], { encoding: "utf8" });
+  if (wrong.status !== 2 || !/usage:/i.test(wrong.stderr ?? "")) {
+    reportProblem("protocol", `wrong subcommand exited ${wrong.status} with stderr ${JSON.stringify(wrong.stderr)}`);
+  }
+  const bad = spawnSync(binary, ["conformance", "{"], { encoding: "utf8" });
+  let response = null;
+  try {
+    response = JSON.parse(bad.stdout);
+  } catch {
+    response = null;
+  }
+  if (bad.status !== 0 || response?.error !== "invalid-request") {
+    reportProblem("protocol", `malformed request returned status ${bad.status} and ${JSON.stringify(response)}`);
+  }
+  if (problems.length === 0) console.log("ok   protocol usage exits 2 and malformed request returns invalid-request");
+}
+
+if (problems.length === 0) checkMutationSelfTest();
+
+if (problems.length === 0) {
+  if (!cargo(["build", "--offline", "--manifest-path", manifestPath])) {
+    reportProblem("build", "cargo build --offline failed");
+  } else {
+    runGoldenSuite(binaryPath, "golden cases");
+    checkProtocol(binaryPath);
+  }
+}
+
+const faultTargets = [
+  ["non-stdio", "install-refuses-non-stdio"],
+  ["relative-path", "install-rejects-relative-env"],
+  ["key-preservation", "install-key-preservation"],
+  ["hermes", "install-hermes-confirmation-missing"],
+];
+
+function checkFaultInjection(binary, manifest, cwd, rebuildNormal, caseMap = seenIds, allowedEnv = undefined) {
+  if (!cargo(["build", "--offline", "--manifest-path", manifest, "--features", "fault-injection"], cwd)) {
+    reportProblem("build", "cargo build --features fault-injection failed");
+    return;
+  }
+  for (const [guard, caseId] of faultTargets) {
+    const item = caseMap.get(caseId);
+    if (!item) {
+      reportProblem("fault-injection", `target case ${caseId} is missing`);
+      continue;
+    }
+    const outcome = runCase(binary, item.data, {
+      faultDrop: guard,
+      keepSandbox: flags.keepSandbox,
+      allowedEnv,
+    });
+    if (!outcome.passed) {
+      console.log(`ok   fault-injection ${guard} makes ${caseId} fail`);
+    } else {
+      const responses = JSON.stringify(outcome.response);
+      reportProblem(
+        "fault-injection",
+        `dropping ${guard} did not make ${caseId} fail; response: ${responses}`,
+      );
+    }
+    if (outcome.sandboxRoot && fs.existsSync(outcome.sandboxRoot) && !flags.keepSandbox) {
+      fs.rmSync(outcome.sandboxRoot, { recursive: true, force: true });
+    }
+  }
+  if (rebuildNormal) {
+    if (!cargo(["build", "--offline", "--manifest-path", manifest], cwd)) {
+      reportProblem("build", "cargo build after fault-injection failed");
+    }
+  }
+}
+
+if (!flags.noFaults && problems.length === 0) {
+  checkFaultInjection(binaryPath, manifestPath, repoRoot, true);
+}
+
+function forbiddenTokens(sourceCatalog = catalog) {
+  const tokens = new Set();
+  const addToken = (value) => {
+    if (typeof value !== "string") return;
+    const trimmed = value.trim();
+    if (trimmed.length >= 2) tokens.add(trimmed);
+  };
+  const addSegments = (template) => {
+    if (typeof template !== "string") return;
+    for (const segment of template.split("/")) {
+      if (segment.startsWith("$") || segment === "config") continue;
+      addToken(segment);
+    }
+  };
+  const addEnvPolicy = (policy) => {
+    if (!policy || typeof policy !== "object") return;
+    if (typeof policy.default === "string") addSegments(policy.default);
+    if (policy.windows && typeof policy.windows === "object") {
+      addToken(policy.windows.env);
+      addSegments(policy.windows.default);
+    }
+  };
+  const addEntry = (entry) => {
+    if (!entry || typeof entry !== "object") return;
+    for (const group of [entry.defaults, entry.overrides]) {
+      for (const [key, value] of Object.entries(group ?? {})) {
+        addToken(key);
+        if (typeof value === "string") addToken(value);
+      }
+    }
+  };
+  const policy = sourceCatalog.policy ?? {};
+  for (const key of policy.nonStdioUrlKeys ?? []) addToken(key);
+  addToken(policy.stdioTransport);
+  for (const phrase of policy.notFoundExclusions ?? []) addToken(phrase);
+  for (const phrase of policy.notFoundWithoutName ?? []) addToken(phrase);
+  for (const host of sourceCatalog.hosts ?? []) {
+    tokens.add(host.id);
+    addToken(host.displayName);
+    addToken(host.autoDiscovery?.env);
+    for (const alias of host.aliases ?? []) tokens.add(alias);
+    for (const binary of host.binaries ?? []) addToken(binary);
+    for (const template of host.desktopPaths ?? []) addSegments(template);
+    for (const [name, envPolicy] of Object.entries(host.env ?? {})) {
+      tokens.add(name);
+      addEnvPolicy(envPolicy);
+    }
+    for (const source of host.sources ?? []) {
+      addSegments(source.path);
+      if (source.whenEnvSet) tokens.add(source.whenEnvSet);
+      if (source.whenEnvUnset) tokens.add(source.whenEnvUnset);
+      if (source.kind !== "config") continue;
+      for (const segment of source.container ?? []) tokens.add(segment);
+      for (const segment of source.nestedContainer ?? []) tokens.add(segment);
+      addEntry(source.entry);
+    }
+    const cli = host.cli;
+    if (cli && typeof cli === "object") {
+      for (const key of ["add", "remove"]) {
+        for (const part of cli[key] ?? []) {
+          if (typeof part === "string" && !part.startsWith("{")) addToken(part);
+        }
+      }
+      for (const phrase of cli.alreadyExists ?? []) addToken(phrase);
+      for (const phrase of cli.notFound ?? []) addToken(phrase);
+    }
+  }
+  return [...tokens].filter((token) => token.length >= 2 && token !== "--");
+}
+
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function buildMutator(sourceCatalog = catalog) {
+  const tokens = forbiddenTokens(sourceCatalog).sort(
+    (a, b) => b.length - a.length || a.localeCompare(b),
+  );
+  const replacements = new Map();
+  let index = 0;
+  for (const token of tokens) {
+    if (token.startsWith("$")) continue;
+    const lead = token.startsWith(".") ? "." : "";
+    replacements.set(token, `${lead}zq${index}qz`);
+    index += 1;
+  }
+  for (const token of tokens) {
+    if (!token.startsWith("$")) continue;
+    const base = replacements.get(token.slice(1)) ?? `zq${index++}qz`;
+    replacements.set(token, `$${base}`);
+  }
+  const patterns = tokens.map((token) => [
+    new RegExp(`(?<![A-Za-z0-9_-])${escapeRegex(token)}(?![A-Za-z0-9_-])`, "gi"),
+    replacements.get(token),
+  ]);
+  const promptKeys = new Set(["messages", "messagesContain", "messagesNotContain"]);
+  const mutateString = (text, keepMcp = false) => {
+    let out = text;
+    for (const [pattern, replacement] of patterns) {
+      out = out.replace(pattern, (match) => (keepMcp && match === "MCP" ? match : replacement));
+    }
+    return out;
+  };
+  const mapKeys = new Set(["env", "defaults", "overrides"]);
+  const mutateValue = (value, keepMcp = false, parentKey = null, allKeys = true) => {
+    if (typeof value === "string") return mutateString(value, keepMcp);
+    if (Array.isArray(value)) {
+      return value.map((item) => mutateValue(item, keepMcp, parentKey, allKeys));
+    }
+    if (value && typeof value === "object") {
+      const out = {};
+      const mutateKeys = allKeys || mapKeys.has(parentKey);
+      for (const [key, item] of Object.entries(value)) {
+        const outKey = mutateKeys ? mutateString(key, keepMcp) : key;
+        out[outKey] = mutateValue(item, keepMcp || promptKeys.has(key), key, allKeys);
+      }
+      return out;
+    }
+    return value;
+  };
+  return { tokens, replacements, mutateString, mutateValue };
+}
+
+function mutateJsonFile(file, mutator, allKeys = true) {
+  const data = mutator.mutateValue(JSON.parse(fs.readFileSync(file, "utf8")), false, null, allKeys);
+  fs.writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`);
+  return data;
+}
+
+function mutateHostsSchemaFile(file, mutator) {
+  const mutate = (value) => {
+    if (Array.isArray(value)) return value.map(mutate);
+    if (value && typeof value === "object") {
+      const out = {};
+      for (const [key, item] of Object.entries(value)) {
+        if ((key === "enum" || key === "const") && typeof item === "string") {
+          out[key] = mutator.mutateString(item);
+        } else if (key === "enum" && Array.isArray(item)) {
+          out[key] = item.map((entry) =>
+            typeof entry === "string" ? mutator.mutateString(entry) : entry,
+          );
+        } else {
+          out[key] = mutate(item);
+        }
+      }
+      return out;
+    }
+    return value;
+  };
+  const data = mutate(JSON.parse(fs.readFileSync(file, "utf8")));
+  fs.writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`);
+  return data;
+}
+
+function checkMutationSelfTest() {
+  const miniCatalog = {
+    policy: {
+      nonStdioUrlKeys: ["probeUrl"],
+      stdioTransport: "probeStdio",
+      notFoundExclusions: ["probe excluded"],
+      notFoundWithoutName: ["probe without name"],
+    },
+    hosts: [
+      {
+        id: "probe-host",
+        displayName: "Probe Host",
+        aliases: ["probe-alias"],
+        binaries: ["probe-bin"],
+        desktopPaths: ["$PROBE_HOME/probe-desktop"],
+        env: {
+          PROBE_HOME: {
+            default: "~/.probe-home/probe-dir",
+            windows: {
+              env: "PROBE_APPDATA",
+              default: "~/AppData/Roaming/probe-win",
+            },
+          },
+        },
+        sources: [
+          {
+            kind: "config",
+            path: "~/.probe/config/probe-mcp.json",
+            whenEnvSet: "PROBE_HOME",
+            container: ["probeServers", "mcp"],
+            nestedContainer: ["probeServers", "probeNested"],
+            entry: {
+              defaults: { probeDefault: true, probeValue: "probe-default" },
+              overrides: { probeOverride: false },
+            },
+          },
+        ],
+        cli: {
+          add: ["probe-add", "--probe-flag", "{name}"],
+          remove: ["probe-remove", "--probe-flag", "{name}"],
+          stdin: "\n",
+          successRequires: "Saved '{name}'",
+          alreadyExists: ["already probe-added"],
+          notFound: ["missing probe-removed"],
+        },
+      },
+    ],
+  };
+  const mutator = buildMutator(miniCatalog);
+  const sample = {
+    id: "probe-host",
+    displayName: "Probe Host",
+    binary: "probe-bin",
+    path: "~/.probe/config/probe-mcp.json",
+    envName: "PROBE_HOME",
+    windowsEnv: "PROBE_APPDATA",
+    windowsPath: "~/AppData/Roaming/probe-win",
+    template: "$PROBE_HOME/probe-desktop",
+    containers: { probeServers: { probeNested: "probe-alias" } },
+    defaults: { probeDefault: "probe-default" },
+    cliArgs: ["probe-add", "--probe-flag", "probe-remove"],
+    cliOutput: "already probe-added missing probe-removed",
+    policy: ["probeUrl", "probeStdio", "probe excluded", "probe without name"],
+    stub: "MCP server probe-host missing .probe-home",
+    expected: {
+      messages: ["MCP hosts to update:", "probe-host"],
+      messagesContain: ["Install MCP server 'probe-host'"],
+    },
+  };
+  const mutated = mutator.mutateValue(sample);
+  const mutatedCatalog = mutator.mutateValue(miniCatalog, false, null, false);
+  const host = mutatedCatalog.hosts[0];
+  const source = host.sources[0];
+  const residualText = JSON.stringify({
+    ...mutated,
+    expected: { messages: [], messagesContain: [] },
+  });
+  const found = mutator.tokens.filter((token) =>
+    new RegExp(`(?<![A-Za-z0-9_-])${escapeRegex(token)}(?![A-Za-z0-9_-])`, "i").test(residualText),
+  );
+  const promptKept =
+    mutated.expected.messages[0] === "MCP hosts to update:" &&
+    mutated.expected.messagesContain[0].startsWith("Install MCP server 'zq");
+  const replaced =
+    mutated.stub.startsWith("zq") &&
+    mutated.displayName.startsWith("zq") &&
+    !Object.hasOwn(mutated.containers, "probeServers") &&
+    mutated.path.split("/")[2] === "config" &&
+    mutated.path !== sample.path;
+  const envAligned =
+    mutated.template === `$${mutated.envName}/${mutated.template.split("/")[1]}` &&
+    mutated.path.startsWith("~/.zq") &&
+    mutated.windowsEnv.startsWith("zq") &&
+    mutated.windowsPath.startsWith("~/zq");
+  const catalogSafe =
+    Object.hasOwn(host.cli, "add") &&
+    Object.hasOwn(host.cli, "remove") &&
+    source.kind === "config" &&
+    source.path.split("/").includes("config") &&
+    !Object.hasOwn(host.env, "PROBE_HOME") &&
+    Object.keys(host.env)[0].startsWith("zq") &&
+    !Object.hasOwn(source.entry.defaults, "probeDefault") &&
+    !Object.hasOwn(source.entry.overrides, "probeOverride") &&
+    host.cli.add.includes("{name}") &&
+    !host.cli.add.includes("probe-add") &&
+    host.cli.stdin === "\n" &&
+    host.cli.successRequires === "Saved '{name}'";
+  if (
+    JSON.stringify(mutated) === JSON.stringify(sample) ||
+    found.length !== 0 ||
+    !promptKept ||
+    !replaced ||
+    !envAligned ||
+    !catalogSafe
+  ) {
+    reportProblem(
+      "mutation self-test",
+      `unexpected result ${JSON.stringify({ found, promptKept, replaced, envAligned, catalogSafe, mutated })}`,
+    );
+  } else {
+    console.log(
+      "ok   mutation self-test replaces catalog tokens, aligns env templates, preserves catalog keys, and keeps prompt MCP",
+    );
+  }
+}
+
+if (!flags.noCleanRoom && problems.length === 0) {
+  const cleanRoot = fs.mkdtempSync(path.join(os.tmpdir(), "mcpup-cleanroom-"));
+  try {
+    for (const dir of ["spec", "testdata"]) {
+      fs.cpSync(path.join(repoRoot, dir), path.join(cleanRoot, dir), { recursive: true });
+    }
+    const mutator = buildMutator(catalog);
+    const cleanCatalog = mutateJsonFile(path.join(cleanRoot, "spec", "hosts.json"), mutator, false);
+    const cleanHostsSchema = mutateHostsSchemaFile(
+      path.join(cleanRoot, "spec", "hosts.schema.json"),
+      mutator,
+    );
+    validateSchema("clean-room spec/hosts.json", cleanHostsSchema, cleanCatalog);
+    mutateJsonFile(path.join(cleanRoot, "testdata", "cases.schema.json"), mutator);
+    for (const name of fs.readdirSync(path.join(cleanRoot, "testdata", "cases"))) {
+      if (name.endsWith(".json")) {
+        mutateJsonFile(path.join(cleanRoot, "testdata", "cases", name), mutator);
+      }
+    }
+    const cleanAllowedEnv = allowedEnvForCatalog(cleanCatalog);
+    fs.mkdirSync(path.join(cleanRoot, "rust"), { recursive: true });
+    for (const name of ["Cargo.toml", "Cargo.lock"]) {
+      const file = path.join(repoRoot, "rust", name);
+      if (fs.existsSync(file)) fs.copyFileSync(file, path.join(cleanRoot, "rust", name));
+    }
+    const cleanRoomCmd = process.env.MCPUP_CLEAN_ROOM_CMD;
+    if (cleanRoomCmd) {
+      const regenerated = spawnSync("sh", ["-c", cleanRoomCmd], {
+        cwd: cleanRoot,
+        env: { ...process.env, CLEAN_ROOM_ROOT: cleanRoot },
+        stdio: "inherit",
+      });
+      if (regenerated.status !== 0) {
+        reportProblem("clean-room", `MCPUP_CLEAN_ROOM_CMD exited ${regenerated.status}`);
+      }
+    } else {
+      fs.cpSync(path.join(repoRoot, "rust", "src"), path.join(cleanRoot, "rust", "src"), {
+        recursive: true,
+      });
+    }
+    if (problems.length === 0) {
+      if (!fs.existsSync(path.join(cleanRoot, "rust", "Cargo.toml"))) {
+        reportProblem("clean-room", "no rust/Cargo.toml in clean-room copy");
+      } else if (problems.length === 0) {
+        const cleanCases = loadCases(path.join(cleanRoot, "testdata", "cases"));
+        const cleanCaseMap = new Map(cleanCases.map((item) => [item.data.id, item]));
+        const cleanManifest = path.join(cleanRoot, "rust", "Cargo.toml");
+        if (cargo(["build", "--offline", "--manifest-path", cleanManifest], cleanRoot)) {
+          const cleanBinary = path.join(cleanRoot, "rust", "target", "debug", "mcpup");
+          runGoldenSuite(cleanBinary, "clean-room cases", {
+            cases: cleanCases,
+            allowedEnv: cleanAllowedEnv,
+          });
+          checkProtocol(cleanBinary);
+          const baseline = cleanCases.find(
+            (item) =>
+              item.data.operation === "detect" &&
+              Array.isArray(item.data.request?.hosts) &&
+              item.data.request.hosts.length > 0 &&
+              item.data.expected?.ok === true,
+          );
+          if (!baseline) {
+            reportProblem("clean-room mutation", "no detect case is available for the original-build control");
+          } else {
+            const outcome = runCase(binaryPath, baseline.data, {
+              keepSandbox: flags.keepSandbox,
+              allowedEnv: cleanAllowedEnv,
+            });
+            if (outcome.passed) {
+              reportProblem(
+                "clean-room mutation",
+                `original-catalog build passed mutated case ${baseline.data.id}`,
+              );
+            } else {
+              console.log("ok   clean-room mutation rejects the original-catalog build");
+            }
+          }
+          if (!flags.noFaults && problems.length === 0) {
+            checkFaultInjection(
+              cleanBinary,
+              cleanManifest,
+              cleanRoot,
+              false,
+              cleanCaseMap,
+              cleanAllowedEnv,
+            );
+          }
+        } else {
+          reportProblem("clean-room", "cargo build --offline failed in clean-room copy");
+        }
+      }
+    }
+  } finally {
+    if (!flags.keepSandbox) fs.rmSync(cleanRoot, { recursive: true, force: true });
+    else console.log(`clean-room kept: ${cleanRoot}`);
+  }
+}
+
+if (problems.length > 0) {
+  console.log(`\nconformance failed with ${problems.length} problem(s)`);
+  process.exit(1);
+}
+console.log("\nconformance passed");

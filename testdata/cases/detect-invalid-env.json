@@ -1,0 +1,42 @@
+{
+  "id": "detect-invalid-env",
+  "description": "Relative path environment variables make affected hosts indeterminate with invalid-env.",
+  "operation": "detect",
+  "request": {
+    "server": {
+      "name": "recall"
+    },
+    "hosts": [
+      "qwen",
+      "claude"
+    ]
+  },
+  "sandbox": {
+    "env": {
+      "QWEN_HOME": "relative/qwen",
+      "CLAUDE_CONFIG_DIR": "relative/claude"
+    }
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "claude",
+        "state": "indeterminate",
+        "changed": null,
+        "error": null,
+        "reason": "invalid-env"
+      },
+      {
+        "host": "qwen",
+        "state": "indeterminate",
+        "changed": null,
+        "error": null,
+        "reason": "invalid-env"
+      }
+    ]
+  },
+  "$schema": "./cases.schema.json"
+}

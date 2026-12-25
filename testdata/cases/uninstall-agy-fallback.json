@@ -1,0 +1,47 @@
+{
+  "id": "uninstall-agy-fallback",
+  "description": "Uninstall of agy without the CLI binary edits the fallback JSON config and needs no executable.",
+  "operation": "uninstall",
+  "request": {
+    "server": {
+      "name": "recall"
+    },
+    "hosts": [
+      "agy"
+    ]
+  },
+  "sandbox": {
+    "files": {
+      "home/.gemini/config/mcp_config.json": "{\n  \"mcpServers\": {\n    \"other\": {\n      \"command\": \"other\"\n    },\n    \"recall\": {\n      \"command\": \"recall\"\n    }\n  }\n}\n"
+    }
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "agy",
+        "outcome": "uninstalled",
+        "changed": true,
+        "error": null,
+        "path": "~/.gemini/config/mcp_config.json",
+        "message": "uninstalled agy (~/.gemini/config/mcp_config.json)"
+      }
+    ],
+    "messagesContain": [
+      "uninstalled agy (~/.gemini/config/mcp_config.json)"
+    ],
+    "json": {
+      "home/.gemini/config/mcp_config.json": {
+        "mcpServers": {
+          "other": {
+            "command": "other"
+          }
+        }
+      }
+    },
+    "commands": []
+  },
+  "$schema": "./cases.schema.json"
+}

@@ -1,0 +1,53 @@
+{
+  "id": "install-dry-run-sanitizes-message",
+  "description": "Dry-run report messages replace control and formatting characters with spaces and keep raw values in command.",
+  "operation": "install",
+  "request": {
+    "server": {
+      "name": "safe",
+      "executable": "evil\u202efake\nx",
+      "args": [
+        "a\u2028b"
+      ]
+    },
+    "hosts": [
+      "claude"
+    ],
+    "dryRun": true
+  },
+  "sandbox": {
+    "stubs": {
+      "claude": {}
+    }
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "claude",
+        "outcome": "installed",
+        "changed": false,
+        "error": null,
+        "command": [
+          "claude",
+          "mcp",
+          "add",
+          "--scope",
+          "user",
+          "safe",
+          "--",
+          "evil\u202efake\nx",
+          "a\u2028b"
+        ],
+        "message": "would run: claude mcp add --scope user safe -- 'evil fake x' 'a b'"
+      }
+    ],
+    "messagesContain": [
+      "would run: claude mcp add --scope user safe -- 'evil fake x' 'a b'"
+    ],
+    "commands": []
+  },
+  "$schema": "./cases.schema.json"
+}

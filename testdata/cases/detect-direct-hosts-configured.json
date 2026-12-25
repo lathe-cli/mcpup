@@ -1,0 +1,128 @@
+{
+  "id": "detect-direct-hosts-configured",
+  "description": "All direct config hosts report configured when each writable JSON file has the server.",
+  "operation": "detect",
+  "request": {
+    "server": {
+      "name": "recall"
+    },
+    "hosts": [
+      "rx",
+      "qwen",
+      "qoder",
+      "pi",
+      "kiro",
+      "kimi",
+      "junie",
+      "gemini",
+      "droid",
+      "devin",
+      "cursor-agent",
+      "copilot",
+      "codebuddy"
+    ]
+  },
+  "sandbox": {
+    "files": {
+      "home/.codebuddy/.mcp.json": "{\n  \"mcpServers\": {\n    \"recall\": {\n      \"type\": \"stdio\",\n      \"command\": \"recall\",\n      \"args\": [\n        \"mcp\"\n      ]\n    }\n  }\n}\n",
+      "home/.copilot/mcp-config.json": "{\n  \"mcpServers\": {\n    \"recall\": {\n      \"type\": \"local\",\n      \"command\": \"recall\",\n      \"args\": [\n        \"mcp\"\n      ]\n    }\n  }\n}\n",
+      "home/.cursor/mcp.json": "{\n  \"mcpServers\": {\n    \"recall\": {\n      \"type\": \"stdio\",\n      \"command\": \"recall\"\n    }\n  }\n}\n",
+      "home/.config/devin/mcp_config.json": "{\n  \"mcpServers\": {\n    \"recall\": {\n      \"transport\": \"stdio\",\n      \"command\": \"recall\"\n    }\n  }\n}\n",
+      "home/.factory/mcp.json": "{\n  \"mcpServers\": {\n    \"recall\": {\n      \"type\": \"stdio\",\n      \"command\": \"recall\"\n    }\n  }\n}\n",
+      "home/.gemini/settings.json": "{\n  \"mcpServers\": {\n    \"recall\": {\n      \"type\": \"stdio\",\n      \"command\": \"recall\"\n    }\n  }\n}\n",
+      "home/.junie/mcp/mcp.json": "{\n  \"mcpServers\": {\n    \"recall\": {\n      \"command\": \"recall\"\n    }\n  }\n}\n",
+      "home/.kimi-code/mcp.json": "{\n  \"mcpServers\": {\n    \"recall\": {\n      \"type\": \"stdio\",\n      \"command\": \"recall\"\n    }\n  }\n}\n",
+      "home/.kiro/settings/mcp.json": "{\n  \"mcpServers\": {\n    \"recall\": {\n      \"type\": \"stdio\",\n      \"command\": \"recall\"\n    }\n  }\n}\n",
+      "home/.pi/agent/mcp.json": "{\n  \"mcpServers\": {\n    \"recall\": {\n      \"type\": \"stdio\",\n      \"command\": \"recall\"\n    }\n  }\n}\n",
+      "home/.qoder/settings.json": "{\n  \"mcpServers\": {\n    \"recall\": {\n      \"type\": \"stdio\",\n      \"command\": \"recall\"\n    }\n  }\n}\n",
+      "home/.qwen/settings.json": "{\n  \"mcpServers\": {\n    \"recall\": {\n      \"type\": \"stdio\",\n      \"command\": \"recall\"\n    }\n  }\n}\n",
+      "home/.rx/mcp.json": "{\n  \"mcpServers\": {\n    \"recall\": {\n      \"type\": \"stdio\",\n      \"command\": \"recall\"\n    }\n  }\n}\n"
+    }
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "codebuddy",
+        "state": "configured",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "copilot",
+        "state": "configured",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "cursor-agent",
+        "state": "configured",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "devin",
+        "state": "configured",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "droid",
+        "state": "configured",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "gemini-cli",
+        "state": "configured",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "junie",
+        "state": "configured",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "kimi",
+        "state": "configured",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "kiro",
+        "state": "configured",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "pi",
+        "state": "configured",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "qoder",
+        "state": "configured",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "qwen",
+        "state": "configured",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "rx",
+        "state": "configured",
+        "changed": null,
+        "error": null
+      }
+    ]
+  },
+  "$schema": "./cases.schema.json"
+}

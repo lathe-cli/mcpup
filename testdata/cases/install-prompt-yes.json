@@ -1,0 +1,91 @@
+{
+  "id": "install-prompt-yes",
+  "description": "Interactive prompt lists every target and installs all hosts after a yes answer.",
+  "operation": "install",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall",
+      "args": [
+        "mcp",
+        "--scope",
+        "user"
+      ]
+    },
+    "hosts": [
+      "copilot",
+      "cursor-agent"
+    ],
+    "prompt": "assume-tty"
+  },
+  "sandbox": {
+    "terminalInput": "y\n"
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "copilot",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "path": "~/.copilot/mcp-config.json",
+        "message": "installed copilot (~/.copilot/mcp-config.json)"
+      },
+      {
+        "host": "cursor-agent",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "path": "~/.cursor/mcp.json",
+        "message": "installed cursor-agent (~/.cursor/mcp.json)"
+      }
+    ],
+    "messagesContain": [
+      "MCP hosts to update:",
+      "  - copilot (~/.copilot/mcp-config.json)",
+      "  - cursor-agent (~/.cursor/mcp.json)",
+      "Install MCP server 'recall' for 2 host(s)? [y/N]",
+      "installed copilot (~/.copilot/mcp-config.json)",
+      "installed cursor-agent (~/.cursor/mcp.json)"
+    ],
+    "messagesNotContain": [
+      "Canceled."
+    ],
+    "json": {
+      "home/.copilot/mcp-config.json": {
+        "mcpServers": {
+          "recall": {
+            "type": "local",
+            "command": "recall",
+            "args": [
+              "mcp",
+              "--scope",
+              "user"
+            ],
+            "tools": [
+              "*"
+            ]
+          }
+        }
+      },
+      "home/.cursor/mcp.json": {
+        "mcpServers": {
+          "recall": {
+            "type": "stdio",
+            "command": "recall",
+            "args": [
+              "mcp",
+              "--scope",
+              "user"
+            ]
+          }
+        }
+      }
+    },
+    "commands": []
+  },
+  "$schema": "./cases.schema.json"
+}

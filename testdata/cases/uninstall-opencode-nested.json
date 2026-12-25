@@ -1,0 +1,55 @@
+{
+  "id": "uninstall-opencode-nested",
+  "description": "Uninstall removes the server from mcp.servers when opencode uses the nested container.",
+  "operation": "uninstall",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall",
+      "args": [
+        "mcp",
+        "--scope",
+        "user"
+      ]
+    },
+    "hosts": [
+      "opencode"
+    ]
+  },
+  "sandbox": {
+    "files": {
+      "home/.config/opencode/opencode.json": "{\n  \"mcp\": {\n    \"servers\": {\n      \"recall\": {\n        \"type\": \"local\",\n        \"command\": [\n          \"recall\"\n        ]\n      },\n      \"other\": {\n        \"type\": \"local\",\n        \"command\": [\n          \"other\"\n        ]\n      }\n    }\n  }\n}\n"
+    }
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "opencode",
+        "outcome": "uninstalled",
+        "changed": true,
+        "error": null,
+        "path": "~/.config/opencode/opencode.json",
+        "message": "uninstalled opencode (~/.config/opencode/opencode.json)"
+      }
+    ],
+    "json": {
+      "home/.config/opencode/opencode.json": {
+        "mcp": {
+          "servers": {
+            "other": {
+              "type": "local",
+              "command": [
+                "other"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "commands": []
+  },
+  "$schema": "./cases.schema.json"
+}
