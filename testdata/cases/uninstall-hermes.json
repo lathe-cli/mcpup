@@ -1,0 +1,55 @@
+{
+  "id": "uninstall-hermes",
+  "description": "Uninstall of hermes runs the native remove command without stdin and reports success.",
+  "operation": "uninstall",
+  "request": {
+    "server": {
+      "name": "recall"
+    },
+    "hosts": [
+      "hermes"
+    ]
+  },
+  "sandbox": {
+    "stubs": {
+      "hermes": {
+        "stdout": "Removed MCP server 'recall'\n"
+      }
+    }
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "hermes",
+        "outcome": "uninstalled",
+        "changed": true,
+        "error": null,
+        "command": [
+          "hermes",
+          "mcp",
+          "remove",
+          "recall"
+        ],
+        "message": "uninstalled hermes via cli"
+      }
+    ],
+    "messagesContain": [
+      "uninstalled hermes via cli"
+    ],
+    "commands": [
+      {
+        "argv": [
+          "hermes",
+          "mcp",
+          "remove",
+          "recall"
+        ],
+        "stdin": ""
+      }
+    ]
+  },
+  "$schema": "./cases.schema.json"
+}

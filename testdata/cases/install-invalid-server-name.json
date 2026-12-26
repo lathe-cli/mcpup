@@ -1,0 +1,23 @@
+{
+  "id": "install-invalid-server-name",
+  "description": "An empty server name fails the request with invalid-request.",
+  "operation": "install",
+  "request": {
+    "server": {
+      "name": "",
+      "executable": "recall"
+    },
+    "hosts": [
+      "cursor-agent"
+    ]
+  },
+  "sandbox": {},
+  "expected": {
+    "ok": false,
+    "canceled": false,
+    "error": "invalid-request",
+    "results": [],
+    "messagesContain": []
+  },
+  "$schema": "./cases.schema.json"
+}

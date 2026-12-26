@@ -1,0 +1,48 @@
+{
+  "id": "detect-custom-hosts-configured",
+  "description": "Custom container hosts report configured for their native container shapes, including nested opencode servers.",
+  "operation": "detect",
+  "request": {
+    "server": {
+      "name": "recall"
+    },
+    "hosts": [
+      "opencode",
+      "crush",
+      "amp"
+    ]
+  },
+  "sandbox": {
+    "files": {
+      "home/.config/amp/settings.json": "{\n  \"amp.mcpServers\": {\n    \"recall\": {\n      \"command\": \"recall\"\n    }\n  }\n}\n",
+      "home/.config/crush/crush.json": "{\n  \"mcp\": {\n    \"recall\": {\n      \"type\": \"stdio\",\n      \"command\": \"recall\"\n    }\n  }\n}\n",
+      "home/.config/opencode/opencode.json": "{\n  \"mcp\": {\n    \"servers\": {\n      \"recall\": {\n        \"type\": \"local\",\n        \"command\": [\n          \"recall\"\n        ]\n      }\n    }\n  }\n}\n"
+    }
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "amp",
+        "state": "configured",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "crush",
+        "state": "configured",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "opencode",
+        "state": "configured",
+        "changed": null,
+        "error": null
+      }
+    ]
+  },
+  "$schema": "./cases.schema.json"
+}

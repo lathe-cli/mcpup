@@ -1,0 +1,68 @@
+{
+  "id": "install-symlink-preserved",
+  "description": "A symlinked config path stays a symlink and the link target receives the updated JSON.",
+  "operation": "install",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall",
+      "args": [
+        "mcp",
+        "--scope",
+        "user"
+      ]
+    },
+    "hosts": [
+      "cursor-agent"
+    ]
+  },
+  "sandbox": {
+    "files": {
+      "home/real/cursor-mcp.json": "{\n  \"mcpServers\": {\n    \"other\": {\n      \"command\": \"x\"\n    }\n  }\n}\n"
+    },
+    "dirs": [
+      "home/.cursor"
+    ],
+    "symlinks": {
+      "home/.cursor/mcp.json": "home/real/cursor-mcp.json"
+    }
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "cursor-agent",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "path": "~/.cursor/mcp.json",
+        "message": "installed cursor-agent (~/.cursor/mcp.json)"
+      }
+    ],
+    "json": {
+      "home/real/cursor-mcp.json": {
+        "mcpServers": {
+          "other": {
+            "command": "x"
+          },
+          "recall": {
+            "type": "stdio",
+            "command": "recall",
+            "args": [
+              "mcp",
+              "--scope",
+              "user"
+            ]
+          }
+        }
+      }
+    },
+    "symlinks": [
+      "home/.cursor/mcp.json"
+    ],
+    "commands": []
+  },
+  "$schema": "./cases.schema.json"
+}

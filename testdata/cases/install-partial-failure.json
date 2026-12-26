@@ -1,0 +1,87 @@
+{
+  "id": "install-partial-failure",
+  "description": "One failing host does not stop later hosts; the report is not ok and lists the error category.",
+  "operation": "install",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall",
+      "args": [
+        "mcp",
+        "--scope",
+        "user"
+      ]
+    },
+    "hosts": [
+      "claude",
+      "cursor-agent"
+    ]
+  },
+  "sandbox": {
+    "stubs": {
+      "claude": {
+        "stderr": "boom\n",
+        "code": 1
+      }
+    }
+  },
+  "expected": {
+    "ok": false,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "claude",
+        "outcome": "error",
+        "changed": false,
+        "error": "command-failed"
+      },
+      {
+        "host": "cursor-agent",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "path": "~/.cursor/mcp.json",
+        "message": "installed cursor-agent (~/.cursor/mcp.json)"
+      }
+    ],
+    "messagesContain": [
+      "error claude: command-failed",
+      "installed cursor-agent (~/.cursor/mcp.json)"
+    ],
+    "commands": [
+      {
+        "argv": [
+          "claude",
+          "mcp",
+          "add",
+          "--scope",
+          "user",
+          "recall",
+          "--",
+          "recall",
+          "mcp",
+          "--scope",
+          "user"
+        ],
+        "stdin": ""
+      }
+    ],
+    "json": {
+      "home/.cursor/mcp.json": {
+        "mcpServers": {
+          "recall": {
+            "type": "stdio",
+            "command": "recall",
+            "args": [
+              "mcp",
+              "--scope",
+              "user"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "$schema": "./cases.schema.json"
+}

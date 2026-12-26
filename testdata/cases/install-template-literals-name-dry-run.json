@@ -1,0 +1,53 @@
+{
+  "id": "install-template-literals-name-dry-run",
+  "description": "A server name with placeholder text stays literal during template expansion.",
+  "operation": "install",
+  "request": {
+    "server": {
+      "name": "{command}",
+      "executable": "/opt/real-server",
+      "args": [
+        "--flag"
+      ]
+    },
+    "hosts": [
+      "claude"
+    ],
+    "dryRun": true
+  },
+  "sandbox": {
+    "stubs": {
+      "claude": {}
+    }
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "claude",
+        "outcome": "installed",
+        "changed": false,
+        "error": null,
+        "command": [
+          "claude",
+          "mcp",
+          "add",
+          "--scope",
+          "user",
+          "{command}",
+          "--",
+          "/opt/real-server",
+          "--flag"
+        ],
+        "message": "would run: claude mcp add --scope user {command} -- /opt/real-server --flag"
+      }
+    ],
+    "messagesContain": [
+      "would run: claude mcp add --scope user {command} -- /opt/real-server --flag"
+    ],
+    "commands": []
+  },
+  "$schema": "./cases.schema.json"
+}

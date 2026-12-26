@@ -1,0 +1,77 @@
+{
+  "id": "install-dry-run",
+  "description": "Dry-run install reports planned targets and CLI commands without prompting, invoking, or writing.",
+  "operation": "install",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall",
+      "args": [
+        "mcp",
+        "--scope",
+        "user"
+      ]
+    },
+    "hosts": [
+      "claude",
+      "cursor-agent"
+    ],
+    "dryRun": true,
+    "prompt": "assume-tty"
+  },
+  "sandbox": {
+    "stubs": {
+      "claude": {}
+    },
+    "terminalInput": "y\n"
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "claude",
+        "outcome": "installed",
+        "changed": false,
+        "error": null,
+        "command": [
+          "claude",
+          "mcp",
+          "add",
+          "--scope",
+          "user",
+          "recall",
+          "--",
+          "recall",
+          "mcp",
+          "--scope",
+          "user"
+        ],
+        "message": "would run: claude mcp add --scope user recall -- recall mcp --scope user"
+      },
+      {
+        "host": "cursor-agent",
+        "outcome": "installed",
+        "changed": false,
+        "error": null,
+        "path": "~/.cursor/mcp.json",
+        "message": "would install cursor-agent (~/.cursor/mcp.json)"
+      }
+    ],
+    "messagesContain": [
+      "would run: claude mcp add --scope user recall -- recall mcp --scope user",
+      "would install cursor-agent (~/.cursor/mcp.json)"
+    ],
+    "messagesNotContain": [
+      "MCP hosts to update:",
+      "Install MCP server",
+      "Canceled."
+    ],
+    "commands": [],
+    "absent": [
+      "home/.cursor/mcp.json"
+    ]
+  },
+  "$schema": "./cases.schema.json"
+}

@@ -1,0 +1,22 @@
+{
+  "id": "detect-auto-wildcard",
+  "description": "A wildcard host selector behaves like auto detection.",
+  "operation": "detect",
+  "request": {
+    "server": {
+      "name": "recall"
+    },
+    "hosts": [
+      "*"
+    ]
+  },
+  "sandbox": {},
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [],
+    "messagesContain": []
+  },
+  "$schema": "./cases.schema.json"
+}

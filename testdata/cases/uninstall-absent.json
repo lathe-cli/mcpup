@@ -1,0 +1,54 @@
+{
+  "id": "uninstall-absent",
+  "description": "Uninstall reports unchanged without creating files when configs or entries are absent.",
+  "operation": "uninstall",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall",
+      "args": [
+        "mcp",
+        "--scope",
+        "user"
+      ]
+    },
+    "hosts": [
+      "cursor-agent",
+      "opencode"
+    ]
+  },
+  "sandbox": {},
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "cursor-agent",
+        "outcome": "unchanged",
+        "changed": false,
+        "error": null,
+        "path": "~/.cursor/mcp.json",
+        "message": "cursor-agent unchanged (~/.cursor/mcp.json)"
+      },
+      {
+        "host": "opencode",
+        "outcome": "unchanged",
+        "changed": false,
+        "error": null,
+        "path": "~/.config/opencode/opencode.json",
+        "message": "opencode unchanged (~/.config/opencode/opencode.json)"
+      }
+    ],
+    "messagesContain": [
+      "cursor-agent unchanged (~/.cursor/mcp.json)",
+      "opencode unchanged (~/.config/opencode/opencode.json)"
+    ],
+    "absent": [
+      "home/.cursor/mcp.json",
+      "home/.config/opencode/opencode.json"
+    ],
+    "commands": []
+  },
+  "$schema": "./cases.schema.json"
+}

@@ -1,0 +1,55 @@
+{
+  "id": "uninstall-cli-preflight-non-stdio",
+  "description": "CLI uninstall preflight refuses a non-stdio entry before running the binary.",
+  "operation": "uninstall",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall",
+      "args": [
+        "mcp",
+        "--scope",
+        "user"
+      ]
+    },
+    "hosts": [
+      "claude"
+    ]
+  },
+  "sandbox": {
+    "stubs": {
+      "claude": {}
+    },
+    "files": {
+      "home/.claude.json": "{\n  \"mcpServers\": {\n    \"recall\": {\n      \"type\": \"http\",\n      \"url\": \"https://example.test/mcp\"\n    }\n  }\n}\n"
+    }
+  },
+  "expected": {
+    "ok": false,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "claude",
+        "outcome": "error",
+        "changed": false,
+        "error": "non-stdio-transport"
+      }
+    ],
+    "messagesContain": [
+      "error claude: non-stdio-transport"
+    ],
+    "commands": [],
+    "json": {
+      "home/.claude.json": {
+        "mcpServers": {
+          "recall": {
+            "type": "http",
+            "url": "https://example.test/mcp"
+          }
+        }
+      }
+    }
+  },
+  "$schema": "./cases.schema.json"
+}

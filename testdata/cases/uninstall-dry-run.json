@@ -1,0 +1,57 @@
+{
+  "id": "uninstall-dry-run",
+  "description": "Dry-run uninstall reports the plan without changing the file.",
+  "operation": "uninstall",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall",
+      "args": [
+        "mcp",
+        "--scope",
+        "user"
+      ]
+    },
+    "hosts": [
+      "cursor-agent"
+    ],
+    "dryRun": true
+  },
+  "sandbox": {
+    "files": {
+      "home/.cursor/mcp.json": "{\n  \"mcpServers\": {\n    \"recall\": {\n      \"command\": \"recall\"\n    },\n    \"other\": {\n      \"command\": \"other\"\n    }\n  }\n}\n"
+    }
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "cursor-agent",
+        "outcome": "uninstalled",
+        "changed": false,
+        "error": null,
+        "path": "~/.cursor/mcp.json",
+        "message": "would uninstall cursor-agent (~/.cursor/mcp.json)"
+      }
+    ],
+    "messagesContain": [
+      "would uninstall cursor-agent (~/.cursor/mcp.json)"
+    ],
+    "json": {
+      "home/.cursor/mcp.json": {
+        "mcpServers": {
+          "recall": {
+            "command": "recall"
+          },
+          "other": {
+            "command": "other"
+          }
+        }
+      }
+    },
+    "commands": []
+  },
+  "$schema": "./cases.schema.json"
+}

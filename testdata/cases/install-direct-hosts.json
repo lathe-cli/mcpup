@@ -1,0 +1,333 @@
+{
+  "id": "install-direct-hosts",
+  "description": "Installing into all direct JSON config hosts writes each host-specific entry shape at its default path.",
+  "operation": "install",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall",
+      "args": [
+        "mcp",
+        "--scope",
+        "user"
+      ]
+    },
+    "hosts": [
+      "rx",
+      "qwen",
+      "qoder",
+      "pi",
+      "kiro",
+      "kimi",
+      "junie",
+      "gemini",
+      "droid",
+      "devin",
+      "cursor-agent",
+      "copilot",
+      "codebuddy"
+    ]
+  },
+  "sandbox": {},
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "codebuddy",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "path": "~/.codebuddy/.mcp.json",
+        "message": "installed codebuddy (~/.codebuddy/.mcp.json)"
+      },
+      {
+        "host": "copilot",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "path": "~/.copilot/mcp-config.json",
+        "message": "installed copilot (~/.copilot/mcp-config.json)"
+      },
+      {
+        "host": "cursor-agent",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "path": "~/.cursor/mcp.json",
+        "message": "installed cursor-agent (~/.cursor/mcp.json)"
+      },
+      {
+        "host": "devin",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "path": "~/.config/devin/mcp_config.json",
+        "message": "installed devin (~/.config/devin/mcp_config.json)"
+      },
+      {
+        "host": "droid",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "path": "~/.factory/mcp.json",
+        "message": "installed droid (~/.factory/mcp.json)"
+      },
+      {
+        "host": "gemini-cli",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "path": "~/.gemini/settings.json",
+        "message": "installed gemini-cli (~/.gemini/settings.json)"
+      },
+      {
+        "host": "junie",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "path": "~/.junie/mcp/mcp.json",
+        "message": "installed junie (~/.junie/mcp/mcp.json)"
+      },
+      {
+        "host": "kimi",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "path": "~/.kimi-code/mcp.json",
+        "message": "installed kimi (~/.kimi-code/mcp.json)"
+      },
+      {
+        "host": "kiro",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "path": "~/.kiro/settings/mcp.json",
+        "message": "installed kiro (~/.kiro/settings/mcp.json)"
+      },
+      {
+        "host": "pi",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "path": "~/.pi/agent/mcp.json",
+        "message": "installed pi (~/.pi/agent/mcp.json)"
+      },
+      {
+        "host": "qoder",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "path": "~/.qoder/settings.json",
+        "message": "installed qoder (~/.qoder/settings.json)"
+      },
+      {
+        "host": "qwen",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "path": "~/.qwen/settings.json",
+        "message": "installed qwen (~/.qwen/settings.json)"
+      },
+      {
+        "host": "rx",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "path": "~/.rx/mcp.json",
+        "message": "installed rx (~/.rx/mcp.json)"
+      }
+    ],
+    "messagesContain": [
+      "installed codebuddy (~/.codebuddy/.mcp.json)",
+      "installed copilot (~/.copilot/mcp-config.json)",
+      "installed cursor-agent (~/.cursor/mcp.json)",
+      "installed devin (~/.config/devin/mcp_config.json)",
+      "installed droid (~/.factory/mcp.json)",
+      "installed gemini-cli (~/.gemini/settings.json)",
+      "installed junie (~/.junie/mcp/mcp.json)",
+      "installed kimi (~/.kimi-code/mcp.json)",
+      "installed kiro (~/.kiro/settings/mcp.json)",
+      "installed pi (~/.pi/agent/mcp.json)",
+      "installed qoder (~/.qoder/settings.json)",
+      "installed qwen (~/.qwen/settings.json)",
+      "installed rx (~/.rx/mcp.json)"
+    ],
+    "json": {
+      "home/.codebuddy/.mcp.json": {
+        "mcpServers": {
+          "recall": {
+            "type": "stdio",
+            "command": "recall",
+            "args": [
+              "mcp",
+              "--scope",
+              "user"
+            ]
+          }
+        }
+      },
+      "home/.copilot/mcp-config.json": {
+        "mcpServers": {
+          "recall": {
+            "type": "local",
+            "command": "recall",
+            "args": [
+              "mcp",
+              "--scope",
+              "user"
+            ],
+            "tools": [
+              "*"
+            ]
+          }
+        }
+      },
+      "home/.cursor/mcp.json": {
+        "mcpServers": {
+          "recall": {
+            "type": "stdio",
+            "command": "recall",
+            "args": [
+              "mcp",
+              "--scope",
+              "user"
+            ]
+          }
+        }
+      },
+      "home/.config/devin/mcp_config.json": {
+        "mcpServers": {
+          "recall": {
+            "transport": "stdio",
+            "command": "recall",
+            "args": [
+              "mcp",
+              "--scope",
+              "user"
+            ]
+          }
+        }
+      },
+      "home/.factory/mcp.json": {
+        "mcpServers": {
+          "recall": {
+            "type": "stdio",
+            "command": "recall",
+            "args": [
+              "mcp",
+              "--scope",
+              "user"
+            ]
+          }
+        }
+      },
+      "home/.gemini/settings.json": {
+        "mcpServers": {
+          "recall": {
+            "type": "stdio",
+            "command": "recall",
+            "args": [
+              "mcp",
+              "--scope",
+              "user"
+            ]
+          }
+        }
+      },
+      "home/.junie/mcp/mcp.json": {
+        "mcpServers": {
+          "recall": {
+            "command": "recall",
+            "args": [
+              "mcp",
+              "--scope",
+              "user"
+            ]
+          }
+        }
+      },
+      "home/.kimi-code/mcp.json": {
+        "mcpServers": {
+          "recall": {
+            "type": "stdio",
+            "command": "recall",
+            "args": [
+              "mcp",
+              "--scope",
+              "user"
+            ]
+          }
+        }
+      },
+      "home/.kiro/settings/mcp.json": {
+        "mcpServers": {
+          "recall": {
+            "type": "stdio",
+            "command": "recall",
+            "args": [
+              "mcp",
+              "--scope",
+              "user"
+            ]
+          }
+        }
+      },
+      "home/.pi/agent/mcp.json": {
+        "mcpServers": {
+          "recall": {
+            "type": "stdio",
+            "command": "recall",
+            "args": [
+              "mcp",
+              "--scope",
+              "user"
+            ]
+          }
+        }
+      },
+      "home/.qoder/settings.json": {
+        "mcpServers": {
+          "recall": {
+            "type": "stdio",
+            "command": "recall",
+            "args": [
+              "mcp",
+              "--scope",
+              "user"
+            ]
+          }
+        }
+      },
+      "home/.qwen/settings.json": {
+        "mcpServers": {
+          "recall": {
+            "type": "stdio",
+            "command": "recall",
+            "args": [
+              "mcp",
+              "--scope",
+              "user"
+            ]
+          }
+        }
+      },
+      "home/.rx/mcp.json": {
+        "mcpServers": {
+          "recall": {
+            "type": "stdio",
+            "command": "recall",
+            "args": [
+              "mcp",
+              "--scope",
+              "user"
+            ]
+          }
+        }
+      }
+    },
+    "commands": []
+  },
+  "$schema": "./cases.schema.json"
+}

@@ -1,0 +1,24 @@
+[package]
+name = "mcpup"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Shared installer SDK for local stdio MCP servers across coding agent hosts"
+
+[lib]
+name = "mcpup"
+path = "src/lib.rs"
+
+[[bin]]
+name = "mcpup"
+path = "src/main.rs"
+
+[features]
+default = []
+fault-injection = []
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+serde_yaml = "0.9"

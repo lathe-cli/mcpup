@@ -1,0 +1,52 @@
+{
+  "id": "install-agy-fallback",
+  "description": "agy falls back to the writable JSON config when no agy binary is on PATH.",
+  "operation": "install",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall",
+      "args": [
+        "mcp",
+        "--scope",
+        "user"
+      ]
+    },
+    "hosts": [
+      "agy"
+    ]
+  },
+  "sandbox": {},
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "agy",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "path": "~/.gemini/config/mcp_config.json",
+        "message": "installed agy (~/.gemini/config/mcp_config.json)"
+      }
+    ],
+    "json": {
+      "home/.gemini/config/mcp_config.json": {
+        "mcpServers": {
+          "recall": {
+            "type": "stdio",
+            "command": "recall",
+            "args": [
+              "mcp",
+              "--scope",
+              "user"
+            ]
+          }
+        }
+      }
+    },
+    "commands": []
+  },
+  "$schema": "./cases.schema.json"
+}

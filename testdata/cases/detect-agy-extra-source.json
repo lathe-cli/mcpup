@@ -1,0 +1,32 @@
+{
+  "id": "detect-agy-extra-source",
+  "description": "agy detection reads the read-only antigravity config source as well as the writable fallback.",
+  "operation": "detect",
+  "request": {
+    "server": {
+      "name": "recall"
+    },
+    "hosts": [
+      "agy"
+    ]
+  },
+  "sandbox": {
+    "files": {
+      "home/.gemini/antigravity/mcp_config.json": "{\n  \"mcpServers\": {\n    \"recall\": {\n      \"command\": \"recall\"\n    }\n  }\n}\n"
+    }
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "agy",
+        "state": "configured",
+        "changed": null,
+        "error": null
+      }
+    ]
+  },
+  "$schema": "./cases.schema.json"
+}

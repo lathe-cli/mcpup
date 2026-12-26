@@ -1,0 +1,65 @@
+{
+  "id": "install-opencode-nested",
+  "description": "opencode keeps writing into mcp.servers when the existing file uses the nested container.",
+  "operation": "install",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall",
+      "args": [
+        "mcp",
+        "--scope",
+        "user"
+      ]
+    },
+    "hosts": [
+      "opencode"
+    ]
+  },
+  "sandbox": {
+    "files": {
+      "home/.config/opencode/opencode.json": "{\n  \"mcp\": {\n    \"servers\": {\n      \"other\": {\n        \"type\": \"local\",\n        \"command\": [\n          \"other\"\n        ]\n      }\n    }\n  }\n}\n"
+    }
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "opencode",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "path": "~/.config/opencode/opencode.json",
+        "message": "installed opencode (~/.config/opencode/opencode.json)"
+      }
+    ],
+    "json": {
+      "home/.config/opencode/opencode.json": {
+        "mcp": {
+          "servers": {
+            "other": {
+              "type": "local",
+              "command": [
+                "other"
+              ]
+            },
+            "recall": {
+              "type": "local",
+              "command": [
+                "recall",
+                "mcp",
+                "--scope",
+                "user"
+              ],
+              "enabled": true
+            }
+          }
+        }
+      }
+    },
+    "commands": []
+  },
+  "$schema": "./cases.schema.json"
+}

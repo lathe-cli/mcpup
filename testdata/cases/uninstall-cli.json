@@ -1,0 +1,123 @@
+{
+  "id": "uninstall-cli",
+  "description": "CLI uninstall runs the remove command; not-found output maps to unchanged.",
+  "operation": "uninstall",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall",
+      "args": [
+        "mcp",
+        "--scope",
+        "user"
+      ]
+    },
+    "hosts": [
+      "grok",
+      "codex",
+      "claude"
+    ]
+  },
+  "sandbox": {
+    "stubs": {
+      "claude": {},
+      "codex": {
+        "stderr": "No MCP server named 'recall' found\n",
+        "code": 1
+      },
+      "grok": {
+        "stderr": "Error: MCP server 'recall' not found\n",
+        "code": 1
+      }
+    }
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "claude",
+        "outcome": "uninstalled",
+        "changed": true,
+        "error": null,
+        "command": [
+          "claude",
+          "mcp",
+          "remove",
+          "recall",
+          "--scope",
+          "user"
+        ],
+        "message": "uninstalled claude via cli"
+      },
+      {
+        "host": "codex",
+        "outcome": "unchanged",
+        "changed": false,
+        "error": null,
+        "command": [
+          "codex",
+          "mcp",
+          "remove",
+          "recall"
+        ],
+        "message": "codex unchanged"
+      },
+      {
+        "host": "grok",
+        "outcome": "unchanged",
+        "changed": false,
+        "error": null,
+        "command": [
+          "grok",
+          "mcp",
+          "remove",
+          "--scope",
+          "user",
+          "recall"
+        ],
+        "message": "grok unchanged"
+      }
+    ],
+    "messagesContain": [
+      "uninstalled claude via cli",
+      "codex unchanged",
+      "grok unchanged"
+    ],
+    "commands": [
+      {
+        "argv": [
+          "claude",
+          "mcp",
+          "remove",
+          "recall",
+          "--scope",
+          "user"
+        ],
+        "stdin": ""
+      },
+      {
+        "argv": [
+          "codex",
+          "mcp",
+          "remove",
+          "recall"
+        ],
+        "stdin": ""
+      },
+      {
+        "argv": [
+          "grok",
+          "mcp",
+          "remove",
+          "--scope",
+          "user",
+          "recall"
+        ],
+        "stdin": ""
+      }
+    ]
+  },
+  "$schema": "./cases.schema.json"
+}

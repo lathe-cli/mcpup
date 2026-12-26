@@ -1,0 +1,102 @@
+{
+  "id": "install-env-tilde-expand",
+  "description": "Tilde-prefixed environment values expand against HOME for hosts that allow it.",
+  "operation": "install",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall",
+      "args": [
+        "mcp",
+        "--scope",
+        "user"
+      ]
+    },
+    "hosts": [
+      "qwen",
+      "claude"
+    ]
+  },
+  "sandbox": {
+    "stubs": {
+      "claude": {}
+    },
+    "env": {
+      "CLAUDE_CONFIG_DIR": "~/.claude-custom",
+      "QWEN_HOME": "~/.qwen-alt"
+    }
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "claude",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "command": [
+          "claude",
+          "mcp",
+          "add",
+          "--scope",
+          "user",
+          "recall",
+          "--",
+          "recall",
+          "mcp",
+          "--scope",
+          "user"
+        ],
+        "message": "installed claude via cli"
+      },
+      {
+        "host": "qwen",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "path": "~/.qwen-alt/settings.json",
+        "message": "installed qwen (~/.qwen-alt/settings.json)"
+      }
+    ],
+    "messagesContain": [
+      "installed claude via cli",
+      "installed qwen (~/.qwen-alt/settings.json)"
+    ],
+    "commands": [
+      {
+        "argv": [
+          "claude",
+          "mcp",
+          "add",
+          "--scope",
+          "user",
+          "recall",
+          "--",
+          "recall",
+          "mcp",
+          "--scope",
+          "user"
+        ],
+        "stdin": ""
+      }
+    ],
+    "json": {
+      "home/.qwen-alt/settings.json": {
+        "mcpServers": {
+          "recall": {
+            "type": "stdio",
+            "command": "recall",
+            "args": [
+              "mcp",
+              "--scope",
+              "user"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "$schema": "./cases.schema.json"
+}

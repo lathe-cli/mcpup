@@ -1,0 +1,50 @@
+{
+  "id": "uninstall-cli-dry-run",
+  "description": "Dry-run CLI uninstall reports the remove command without running it.",
+  "operation": "uninstall",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall",
+      "args": [
+        "mcp",
+        "--scope",
+        "user"
+      ]
+    },
+    "hosts": [
+      "hermes"
+    ],
+    "dryRun": true
+  },
+  "sandbox": {
+    "stubs": {
+      "hermes": {}
+    }
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "hermes",
+        "outcome": "uninstalled",
+        "changed": false,
+        "error": null,
+        "command": [
+          "hermes",
+          "mcp",
+          "remove",
+          "recall"
+        ],
+        "message": "would run: hermes mcp remove recall"
+      }
+    ],
+    "messagesContain": [
+      "would run: hermes mcp remove recall"
+    ],
+    "commands": []
+  },
+  "$schema": "./cases.schema.json"
+}

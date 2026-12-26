@@ -1,0 +1,65 @@
+{
+  "id": "uninstall-custom-hosts",
+  "description": "Uninstall removes the named entry from amp and crush custom containers and keeps other keys.",
+  "operation": "uninstall",
+  "request": {
+    "server": {
+      "name": "recall"
+    },
+    "hosts": [
+      "amp",
+      "crush"
+    ]
+  },
+  "sandbox": {
+    "files": {
+      "home/.config/amp/settings.json": "{\n  \"amp.mcpServers\": {\n    \"recall\": {\n      \"command\": \"recall\"\n    },\n    \"other\": {\n      \"command\": \"other\"\n    }\n  }\n}\n",
+      "home/.config/crush/crush.json": "{\n  \"mcp\": {\n    \"recall\": {\n      \"command\": \"recall\"\n    },\n    \"other\": {\n      \"command\": \"other\"\n    }\n  }\n}\n"
+    }
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "amp",
+        "outcome": "uninstalled",
+        "changed": true,
+        "error": null,
+        "path": "~/.config/amp/settings.json",
+        "message": "uninstalled amp (~/.config/amp/settings.json)"
+      },
+      {
+        "host": "crush",
+        "outcome": "uninstalled",
+        "changed": true,
+        "error": null,
+        "path": "~/.config/crush/crush.json",
+        "message": "uninstalled crush (~/.config/crush/crush.json)"
+      }
+    ],
+    "messagesContain": [
+      "uninstalled amp (~/.config/amp/settings.json)",
+      "uninstalled crush (~/.config/crush/crush.json)"
+    ],
+    "json": {
+      "home/.config/amp/settings.json": {
+        "amp.mcpServers": {
+          "other": {
+            "command": "other"
+          }
+        }
+      },
+      "home/.config/crush/crush.json": {
+        "mcp": {
+          "other": {
+            "command": "other"
+          }
+        }
+      }
+    },
+    "commands": []
+  },
+  "$schema": "./cases.schema.json"
+}

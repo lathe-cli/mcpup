@@ -1,0 +1,66 @@
+{
+  "id": "install-rejects-relative-env",
+  "description": "Relative path environment variables are rejected for CLI and config hosts before any side effect.",
+  "operation": "install",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall",
+      "args": [
+        "mcp",
+        "--scope",
+        "user"
+      ]
+    },
+    "hosts": [
+      "qwen",
+      "opencode",
+      "claude"
+    ]
+  },
+  "sandbox": {
+    "stubs": {
+      "claude": {}
+    },
+    "env": {
+      "CLAUDE_CONFIG_DIR": "relative/claude",
+      "XDG_CONFIG_HOME": "relative/xdg",
+      "QWEN_HOME": "relative/qwen"
+    }
+  },
+  "expected": {
+    "ok": false,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "claude",
+        "outcome": "error",
+        "changed": false,
+        "error": "invalid-env"
+      },
+      {
+        "host": "opencode",
+        "outcome": "error",
+        "changed": false,
+        "error": "invalid-env"
+      },
+      {
+        "host": "qwen",
+        "outcome": "error",
+        "changed": false,
+        "error": "invalid-env"
+      }
+    ],
+    "messagesContain": [
+      "error claude: invalid-env",
+      "error opencode: invalid-env",
+      "error qwen: invalid-env"
+    ],
+    "commands": [],
+    "absent": [
+      "home/.config/opencode/opencode.json"
+    ]
+  },
+  "$schema": "./cases.schema.json"
+}

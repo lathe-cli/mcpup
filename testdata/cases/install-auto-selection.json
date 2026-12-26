@@ -1,0 +1,82 @@
+{
+  "id": "install-auto-selection",
+  "description": "Auto install selects only present hosts and installs them in catalog order.",
+  "operation": "install",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall",
+      "args": [
+        "mcp",
+        "--scope",
+        "user"
+      ]
+    },
+    "hosts": "auto"
+  },
+  "sandbox": {
+    "stubs": {
+      "cursor-agent": {}
+    },
+    "files": {
+      "home/.factory/mcp.json": "{\n  \"mcpServers\": {}\n}\n"
+    }
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "cursor-agent",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "path": "~/.cursor/mcp.json",
+        "message": "installed cursor-agent (~/.cursor/mcp.json)"
+      },
+      {
+        "host": "droid",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "path": "~/.factory/mcp.json",
+        "message": "installed droid (~/.factory/mcp.json)"
+      }
+    ],
+    "messagesContain": [
+      "installed cursor-agent (~/.cursor/mcp.json)",
+      "installed droid (~/.factory/mcp.json)"
+    ],
+    "json": {
+      "home/.cursor/mcp.json": {
+        "mcpServers": {
+          "recall": {
+            "type": "stdio",
+            "command": "recall",
+            "args": [
+              "mcp",
+              "--scope",
+              "user"
+            ]
+          }
+        }
+      },
+      "home/.factory/mcp.json": {
+        "mcpServers": {
+          "recall": {
+            "type": "stdio",
+            "command": "recall",
+            "args": [
+              "mcp",
+              "--scope",
+              "user"
+            ]
+          }
+        }
+      }
+    },
+    "commands": []
+  },
+  "$schema": "./cases.schema.json"
+}

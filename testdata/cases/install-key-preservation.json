@@ -1,0 +1,153 @@
+{
+  "id": "install-key-preservation",
+  "description": "Updating existing entries preserves unrelated servers, user fields, and host defaults that are already present.",
+  "operation": "install",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall",
+      "args": [
+        "mcp",
+        "--scope",
+        "user"
+      ]
+    },
+    "hosts": [
+      "opencode",
+      "copilot",
+      "amp",
+      "cursor-agent"
+    ]
+  },
+  "sandbox": {
+    "files": {
+      "home/.config/amp/settings.json": "{\n  \"amp.mcpServers\": {\n    \"recall\": {\n      \"command\": \"old\",\n      \"args\": [\n        \"old\"\n      ],\n      \"env\": {\n        \"TOKEN\": \"x\"\n      },\n      \"timeout\": 30\n    },\n    \"other\": {\n      \"command\": \"keep\"\n    }\n  },\n  \"amp.theme\": \"dark\"\n}\n",
+      "home/.copilot/mcp-config.json": "{\n  \"mcpServers\": {\n    \"recall\": {\n      \"type\": \"local\",\n      \"command\": \"old\",\n      \"args\": [\n        \"x\"\n      ],\n      \"tools\": [\n        \"read\"\n      ],\n      \"env\": {\n        \"K\": \"v\"\n      }\n    },\n    \"other\": {\n      \"type\": \"local\",\n      \"command\": \"o\"\n    }\n  }\n}\n",
+      "home/.cursor/mcp.json": "{\n  \"mcpServers\": {\n    \"recall\": {\n      \"command\": \"old\",\n      \"args\": [\n        \"x\"\n      ],\n      \"env\": {\n        \"A\": \"1\"\n      },\n      \"timeout\": 5\n    },\n    \"other\": {\n      \"url\": \"https://example.test/mcp\"\n    }\n  }\n}\n",
+      "home/.config/opencode/opencode.json": "{\n  \"mcp\": {\n    \"recall\": {\n      \"type\": \"local\",\n      \"command\": [\n        \"old\"\n      ],\n      \"enabled\": false,\n      \"environment\": {\n        \"K\": \"v\"\n      }\n    },\n    \"other\": {\n      \"type\": \"remote\",\n      \"url\": \"https://example.test/mcp\"\n    }\n  }\n}\n"
+    }
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "amp",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "path": "~/.config/amp/settings.json"
+      },
+      {
+        "host": "copilot",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "path": "~/.copilot/mcp-config.json"
+      },
+      {
+        "host": "cursor-agent",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "path": "~/.cursor/mcp.json"
+      },
+      {
+        "host": "opencode",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "path": "~/.config/opencode/opencode.json"
+      }
+    ],
+    "json": {
+      "home/.config/amp/settings.json": {
+        "amp.mcpServers": {
+          "other": {
+            "command": "keep"
+          },
+          "recall": {
+            "command": "recall",
+            "args": [
+              "mcp",
+              "--scope",
+              "user"
+            ],
+            "env": {
+              "TOKEN": "x"
+            },
+            "timeout": 30
+          }
+        },
+        "amp.theme": "dark"
+      },
+      "home/.copilot/mcp-config.json": {
+        "mcpServers": {
+          "other": {
+            "type": "local",
+            "command": "o"
+          },
+          "recall": {
+            "type": "local",
+            "command": "recall",
+            "args": [
+              "mcp",
+              "--scope",
+              "user"
+            ],
+            "tools": [
+              "read"
+            ],
+            "env": {
+              "K": "v"
+            }
+          }
+        }
+      },
+      "home/.cursor/mcp.json": {
+        "mcpServers": {
+          "other": {
+            "url": "https://example.test/mcp"
+          },
+          "recall": {
+            "type": "stdio",
+            "command": "recall",
+            "args": [
+              "mcp",
+              "--scope",
+              "user"
+            ],
+            "env": {
+              "A": "1"
+            },
+            "timeout": 5
+          }
+        }
+      },
+      "home/.config/opencode/opencode.json": {
+        "mcp": {
+          "other": {
+            "type": "remote",
+            "url": "https://example.test/mcp"
+          },
+          "recall": {
+            "type": "local",
+            "command": [
+              "recall",
+              "mcp",
+              "--scope",
+              "user"
+            ],
+            "enabled": true,
+            "environment": {
+              "K": "v"
+            }
+          }
+        }
+      }
+    },
+    "commands": []
+  },
+  "$schema": "./cases.schema.json"
+}

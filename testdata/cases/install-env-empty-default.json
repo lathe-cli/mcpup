@@ -1,0 +1,79 @@
+{
+  "id": "install-env-empty-default",
+  "description": "Empty environment variables fall back to defaults when the host policy allows it.",
+  "operation": "install",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall",
+      "args": [
+        "mcp",
+        "--scope",
+        "user"
+      ]
+    },
+    "hosts": [
+      "copilot",
+      "amp"
+    ]
+  },
+  "sandbox": {
+    "env": {
+      "COPILOT_HOME": "",
+      "XDG_CONFIG_HOME": ""
+    }
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "amp",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "path": "~/.config/amp/settings.json"
+      },
+      {
+        "host": "copilot",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "path": "~/.copilot/mcp-config.json"
+      }
+    ],
+    "json": {
+      "home/.config/amp/settings.json": {
+        "amp.mcpServers": {
+          "recall": {
+            "command": "recall",
+            "args": [
+              "mcp",
+              "--scope",
+              "user"
+            ]
+          }
+        }
+      },
+      "home/.copilot/mcp-config.json": {
+        "mcpServers": {
+          "recall": {
+            "type": "local",
+            "command": "recall",
+            "args": [
+              "mcp",
+              "--scope",
+              "user"
+            ],
+            "tools": [
+              "*"
+            ]
+          }
+        }
+      }
+    },
+    "commands": []
+  },
+  "$schema": "./cases.schema.json"
+}

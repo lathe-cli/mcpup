@@ -1,0 +1,61 @@
+{
+  "id": "install-invalid-container",
+  "description": "Non-object containers and non-object existing entries fail with invalid-config and stay unchanged.",
+  "operation": "install",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall",
+      "args": [
+        "mcp",
+        "--scope",
+        "user"
+      ]
+    },
+    "hosts": [
+      "cursor-agent",
+      "droid"
+    ]
+  },
+  "sandbox": {
+    "files": {
+      "home/.cursor/mcp.json": "{\n  \"mcpServers\": []\n}\n",
+      "home/.factory/mcp.json": "{\n  \"mcpServers\": {\n    \"recall\": \"not-an-object\"\n  }\n}\n"
+    }
+  },
+  "expected": {
+    "ok": false,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "cursor-agent",
+        "outcome": "error",
+        "changed": false,
+        "error": "invalid-config"
+      },
+      {
+        "host": "droid",
+        "outcome": "error",
+        "changed": false,
+        "error": "invalid-config"
+      }
+    ],
+    "messagesContain": [
+      "error cursor-agent: invalid-config",
+      "error droid: invalid-config"
+    ],
+    "json": {
+      "home/.cursor/mcp.json": {
+        "mcpServers": []
+      },
+      "home/.factory/mcp.json": {
+        "mcpServers": {
+          "recall": "not-an-object"
+        }
+      }
+    },
+    "commands": []
+  },
+  "$schema": "./cases.schema.json"
+}

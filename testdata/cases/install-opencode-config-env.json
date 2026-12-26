@@ -1,0 +1,45 @@
+{
+  "id": "install-opencode-config-env",
+  "description": "OPENCODE_CONFIG blocks install with not-lossless before touching opencode.json.",
+  "operation": "install",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall",
+      "args": [
+        "mcp",
+        "--scope",
+        "user"
+      ]
+    },
+    "hosts": [
+      "opencode"
+    ]
+  },
+  "sandbox": {
+    "env": {
+      "OPENCODE_CONFIG": "{sandbox}/custom/opencode.json"
+    }
+  },
+  "expected": {
+    "ok": false,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "opencode",
+        "outcome": "error",
+        "changed": false,
+        "error": "not-lossless"
+      }
+    ],
+    "messagesContain": [
+      "error opencode: not-lossless"
+    ],
+    "absent": [
+      "home/.config/opencode/opencode.json"
+    ],
+    "commands": []
+  },
+  "$schema": "./cases.schema.json"
+}

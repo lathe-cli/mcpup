@@ -1,0 +1,34 @@
+{
+  "id": "detect-indeterminate-precedence",
+  "description": "Indeterminate sources take precedence over a configured sibling source.",
+  "operation": "detect",
+  "request": {
+    "server": {
+      "name": "recall"
+    },
+    "hosts": [
+      "grok"
+    ]
+  },
+  "sandbox": {
+    "files": {
+      "home/.grok/settings.json": "{\n  \"mcpServers\": {\n    \"recall\": {\n      \"command\": \"recall\"\n    }\n  }\n}\n",
+      "home/.grok/mcp.json": "{ bad"
+    }
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "grok",
+        "state": "indeterminate",
+        "changed": null,
+        "error": null,
+        "reason": "malformed-config"
+      }
+    ]
+  },
+  "$schema": "./cases.schema.json"
+}

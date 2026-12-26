@@ -1,0 +1,47 @@
+{
+  "id": "install-prompt-default-no",
+  "description": "Interactive prompt defaults to no; empty input cancels every selected host.",
+  "operation": "install",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall",
+      "args": [
+        "mcp",
+        "--scope",
+        "user"
+      ]
+    },
+    "hosts": [
+      "cursor-agent"
+    ],
+    "prompt": "assume-tty"
+  },
+  "sandbox": {
+    "terminalInput": "\n"
+  },
+  "expected": {
+    "ok": true,
+    "canceled": true,
+    "error": null,
+    "results": [
+      {
+        "host": "cursor-agent",
+        "outcome": "canceled",
+        "changed": false,
+        "error": null
+      }
+    ],
+    "messagesContain": [
+      "MCP hosts to update:",
+      "  - cursor-agent (~/.cursor/mcp.json)",
+      "Install MCP server 'recall' for cursor-agent? [y/N]",
+      "Canceled."
+    ],
+    "absent": [
+      "home/.cursor/mcp.json"
+    ],
+    "commands": []
+  },
+  "$schema": "./cases.schema.json"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "install-rejects-format-name",
+  "description": "A server name that contains a Unicode formatting character fails the request with invalid-request.",
+  "operation": "install",
+  "request": {
+    "server": {
+      "name": "ok\u202efake",
+      "executable": "recall"
+    },
+    "hosts": [
+      "claude"
+    ]
+  },
+  "sandbox": {
+    "stubs": {
+      "claude": {}
+    }
+  },
+  "expected": {
+    "ok": false,
+    "canceled": false,
+    "error": "invalid-request",
+    "results": [],
+    "messagesContain": [],
+    "commands": []
+  },
+  "$schema": "./cases.schema.json"
+}

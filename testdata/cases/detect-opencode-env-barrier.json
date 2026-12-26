@@ -1,0 +1,33 @@
+{
+  "id": "detect-opencode-env-barrier",
+  "description": "OPENCODE_CONFIG selects layered configuration and makes opencode indeterminate.",
+  "operation": "detect",
+  "request": {
+    "server": {
+      "name": "recall"
+    },
+    "hosts": [
+      "opencode"
+    ]
+  },
+  "sandbox": {
+    "env": {
+      "OPENCODE_CONFIG": "{sandbox}/custom/opencode.json"
+    }
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "opencode",
+        "state": "indeterminate",
+        "changed": null,
+        "error": null,
+        "reason": "not-lossless"
+      }
+    ]
+  },
+  "$schema": "./cases.schema.json"
+}

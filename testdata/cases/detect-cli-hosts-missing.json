@@ -1,0 +1,64 @@
+{
+  "id": "detect-cli-hosts-missing",
+  "description": "CLI hosts report missing when their config files only hold other servers or are empty.",
+  "operation": "detect",
+  "request": {
+    "server": {
+      "name": "recall"
+    },
+    "hosts": [
+      "agy",
+      "claude",
+      "codex",
+      "grok",
+      "hermes"
+    ]
+  },
+  "sandbox": {
+    "files": {
+      "home/.gemini/config/mcp_config.json": "{\n  \"mcpServers\": {}\n}\n",
+      "home/.claude.json": "{\n  \"mcpServers\": {\n    \"other\": {\n      \"command\": \"other\"\n    }\n  }\n}\n",
+      "home/.codex/config.toml": "[mcp_servers.other]\ncommand = \"other\"\n",
+      "home/.grok/settings.json": "{\n  \"mcpServers\": {}\n}\n",
+      "home/.hermes/config.yaml": "mcp_servers: {}\n"
+    }
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "agy",
+        "state": "missing",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "claude",
+        "state": "missing",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "codex",
+        "state": "missing",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "grok",
+        "state": "missing",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "hermes",
+        "state": "missing",
+        "changed": null,
+        "error": null
+      }
+    ]
+  },
+  "$schema": "./cases.schema.json"
+}

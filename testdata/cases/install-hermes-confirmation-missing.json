@@ -1,0 +1,60 @@
+{
+  "id": "install-hermes-confirmation-missing",
+  "description": "hermes install fails when the CLI exits zero without the Saved confirmation.",
+  "operation": "install",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall",
+      "args": [
+        "mcp",
+        "--scope",
+        "user"
+      ]
+    },
+    "hosts": [
+      "hermes"
+    ]
+  },
+  "sandbox": {
+    "stubs": {
+      "hermes": {
+        "stdout": "Canceled: not saved\n",
+        "code": 0
+      }
+    }
+  },
+  "expected": {
+    "ok": false,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "hermes",
+        "outcome": "error",
+        "changed": false,
+        "error": "hermes-confirmation-missing"
+      }
+    ],
+    "messagesContain": [
+      "error hermes: hermes-confirmation-missing"
+    ],
+    "commands": [
+      {
+        "argv": [
+          "hermes",
+          "mcp",
+          "add",
+          "recall",
+          "--",
+          "recall",
+          "mcp",
+          "--scope",
+          "user"
+        ],
+        "stdin": "\n"
+      }
+    ]
+  },
+  "$schema": "./cases.schema.json"
+}

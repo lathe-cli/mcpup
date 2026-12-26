@@ -1,0 +1,33 @@
+{
+  "id": "install-executable-not-found",
+  "description": "Installing into a CLI-only host with no binary on PATH reports executable-not-found.",
+  "operation": "install",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall"
+    },
+    "hosts": [
+      "claude"
+    ]
+  },
+  "sandbox": {},
+  "expected": {
+    "ok": false,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "claude",
+        "outcome": "error",
+        "changed": false,
+        "error": "executable-not-found"
+      }
+    ],
+    "messagesContain": [
+      "error claude: executable-not-found"
+    ],
+    "commands": []
+  },
+  "$schema": "./cases.schema.json"
+}

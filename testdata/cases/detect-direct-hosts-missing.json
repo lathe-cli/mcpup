@@ -1,0 +1,112 @@
+{
+  "id": "detect-direct-hosts-missing",
+  "description": "All direct config hosts report missing when no config file exists.",
+  "operation": "detect",
+  "request": {
+    "server": {
+      "name": "recall"
+    },
+    "hosts": [
+      "rx",
+      "qwen",
+      "qoder",
+      "pi",
+      "kiro",
+      "kimi",
+      "junie",
+      "gemini",
+      "droid",
+      "devin",
+      "cursor-agent",
+      "copilot",
+      "codebuddy"
+    ]
+  },
+  "sandbox": {},
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "codebuddy",
+        "state": "missing",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "copilot",
+        "state": "missing",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "cursor-agent",
+        "state": "missing",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "devin",
+        "state": "missing",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "droid",
+        "state": "missing",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "gemini-cli",
+        "state": "missing",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "junie",
+        "state": "missing",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "kimi",
+        "state": "missing",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "kiro",
+        "state": "missing",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "pi",
+        "state": "missing",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "qoder",
+        "state": "missing",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "qwen",
+        "state": "missing",
+        "changed": null,
+        "error": null
+      },
+      {
+        "host": "rx",
+        "state": "missing",
+        "changed": null,
+        "error": null
+      }
+    ]
+  },
+  "$schema": "./cases.schema.json"
+}

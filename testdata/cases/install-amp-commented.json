@@ -1,0 +1,45 @@
+{
+  "id": "install-amp-commented",
+  "description": "A commented JSONC writable config is refused as not-lossless and left byte-for-byte unchanged.",
+  "operation": "install",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall",
+      "args": [
+        "mcp",
+        "--scope",
+        "user"
+      ]
+    },
+    "hosts": [
+      "amp"
+    ]
+  },
+  "sandbox": {
+    "files": {
+      "home/.config/amp/settings.json": "{\n  // user comment\n  \"amp.mcpServers\": {\n    \"recall\": { \"command\": \"recall\" }\n  }\n}\n"
+    }
+  },
+  "expected": {
+    "ok": false,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "amp",
+        "outcome": "error",
+        "changed": false,
+        "error": "not-lossless"
+      }
+    ],
+    "messagesContain": [
+      "error amp: not-lossless"
+    ],
+    "files": {
+      "home/.config/amp/settings.json": "{\n  // user comment\n  \"amp.mcpServers\": {\n    \"recall\": { \"command\": \"recall\" }\n  }\n}\n"
+    },
+    "commands": []
+  },
+  "$schema": "./cases.schema.json"
+}

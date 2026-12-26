@@ -1,0 +1,51 @@
+{
+  "id": "uninstall-non-stdio-refused",
+  "description": "Uninstall refuses to remove a non-stdio entry.",
+  "operation": "uninstall",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall",
+      "args": [
+        "mcp",
+        "--scope",
+        "user"
+      ]
+    },
+    "hosts": [
+      "cursor-agent"
+    ]
+  },
+  "sandbox": {
+    "files": {
+      "home/.cursor/mcp.json": "{\n  \"mcpServers\": {\n    \"recall\": {\n      \"url\": \"https://example.test/mcp\"\n    }\n  }\n}\n"
+    }
+  },
+  "expected": {
+    "ok": false,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "cursor-agent",
+        "outcome": "error",
+        "changed": false,
+        "error": "non-stdio-transport"
+      }
+    ],
+    "messagesContain": [
+      "error cursor-agent: non-stdio-transport"
+    ],
+    "json": {
+      "home/.cursor/mcp.json": {
+        "mcpServers": {
+          "recall": {
+            "url": "https://example.test/mcp"
+          }
+        }
+      }
+    },
+    "commands": []
+  },
+  "$schema": "./cases.schema.json"
+}

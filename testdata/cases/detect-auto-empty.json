@@ -1,0 +1,20 @@
+{
+  "id": "detect-auto-empty",
+  "description": "Auto detection finds no hosts in an empty home with an empty PATH.",
+  "operation": "detect",
+  "request": {
+    "server": {
+      "name": "recall"
+    },
+    "hosts": "auto"
+  },
+  "sandbox": {},
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [],
+    "messagesContain": []
+  },
+  "$schema": "./cases.schema.json"
+}

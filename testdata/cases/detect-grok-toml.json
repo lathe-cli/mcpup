@@ -1,0 +1,32 @@
+{
+  "id": "detect-grok-toml",
+  "description": "grok detection reads TOML config sources.",
+  "operation": "detect",
+  "request": {
+    "server": {
+      "name": "recall"
+    },
+    "hosts": [
+      "grok"
+    ]
+  },
+  "sandbox": {
+    "files": {
+      "home/.grok/config.toml": "[mcp_servers.recall]\ncommand = \"recall\"\nargs = [\"mcp\"]\n"
+    }
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "grok",
+        "state": "configured",
+        "changed": null,
+        "error": null
+      }
+    ]
+  },
+  "$schema": "./cases.schema.json"
+}
