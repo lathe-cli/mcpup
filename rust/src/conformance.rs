@@ -1,9 +1,9 @@
 use crate::engine::{
-    detect_hosts, install_server_with_prompt_io, uninstall_server, DetectOptions, HostOutcome,
-    HostDetection, InstallOptions, OperationReport,
+    detect_hosts, install_server_with_prompt_io, uninstall_server, DetectOptions, HostDetection,
+    HostOutcome, InstallOptions, OperationReport,
 };
-use crate::error::{single_line, Category, Failure};
 use crate::engine::{CapturePromptIo, HostSelector, PromptPolicy, Server};
+use crate::error::{single_line, Category, Failure};
 use crate::paths::Context;
 use crate::spec::Catalog;
 use serde::{Deserialize, Serialize};
@@ -155,7 +155,11 @@ fn parse_hosts(request: &Request) -> Result<HostSelector, Failure> {
             }
         }
         Some(HostsRequest::Many(names)) => {
-            if names.is_empty() || names.iter().any(|name| crate::engine::is_auto_selector(name)) {
+            if names.is_empty()
+                || names
+                    .iter()
+                    .any(|name| crate::engine::is_auto_selector(name))
+            {
                 Ok(HostSelector::Auto)
             } else {
                 Ok(HostSelector::Explicit(names.clone()))
@@ -230,10 +234,7 @@ pub fn run() {
                     error: None,
                     message: None,
                     messages: Vec::new(),
-                    results: detections
-                        .into_iter()
-                        .map(ResultEntry::detection)
-                        .collect(),
+                    results: detections.into_iter().map(ResultEntry::detection).collect(),
                 }),
                 Err(failure) => error_response(Some(operation), &failure),
             }

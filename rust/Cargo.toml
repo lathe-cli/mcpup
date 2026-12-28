@@ -4,6 +4,11 @@ version = "0.1.0"
 edition = "2021"
 license = "Apache-2.0"
 description = "Shared installer SDK for local stdio MCP servers across coding agent hosts"
+repository = "https://github.com/lathe-cli/mcpup"
+homepage = "https://github.com/lathe-cli/mcpup"
+readme = "README.md"
+keywords = ["agent", "installer", "sdk", "mcp"]
+categories = ["development-tools"]
 
 [lib]
 name = "mcpup"

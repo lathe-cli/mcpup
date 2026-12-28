@@ -1,0 +1,1077 @@
+{
+  "schemaVersion": 1,
+  "policy": {
+    "nonStdioUrlKeys": [
+      "url",
+      "httpUrl",
+      "serverUrl",
+      "qoder_url"
+    ],
+    "stdioTransport": "stdio",
+    "notFoundExclusions": [
+      "command not found",
+      "directory not found",
+      "file not found",
+      "path not found",
+      "no such file",
+      "unknown command",
+      "unrecognized",
+      "subcommand"
+    ],
+    "notFoundWithoutName": [
+      "no mcp server"
+    ]
+  },
+  "hosts": [
+    {
+      "id": "agy",
+      "displayName": "Antigravity",
+      "aliases": [
+        "antigravity",
+        "antigravity-cli"
+      ],
+      "binaries": [
+        "agy"
+      ],
+      "desktopPaths": [
+        "~/.gemini/antigravity",
+        "~/.gemini/antigravity-ide",
+        "~/.gemini/config/config.json",
+        "~/.gemini/config/mcp_config.json"
+      ],
+      "env": {},
+      "acceptedTypes": [
+        "stdio"
+      ],
+      "sources": [
+        {
+          "kind": "config",
+          "path": "~/.gemini/config/mcp_config.json",
+          "format": "json",
+          "container": [
+            "mcpServers"
+          ],
+          "writable": true,
+          "entry": {
+            "typeField": "type",
+            "typeValue": "stdio",
+            "command": "string",
+            "defaults": {},
+            "overrides": {}
+          }
+        },
+        {
+          "kind": "config",
+          "path": "~/.gemini/antigravity/mcp_config.json",
+          "format": "json",
+          "container": [
+            "mcpServers"
+          ],
+          "writable": false
+        }
+      ],
+      "cli": {
+        "add": [
+          "mcp",
+          "add",
+          "{name}",
+          "--",
+          "{command}",
+          "{args}"
+        ],
+        "remove": [
+          "mcp",
+          "remove",
+          "{name}"
+        ],
+        "stdin": null,
+        "successRequires": null,
+        "alreadyExists": [
+          "already exists",
+          "already configured"
+        ],
+        "notFound": [
+          "not found",
+          "does not exist",
+          "not registered",
+          "not configured",
+          "no mcp server"
+        ]
+      }
+    },
+    {
+      "id": "amp",
+      "displayName": "Amp",
+      "aliases": [],
+      "binaries": [
+        "amp"
+      ],
+      "desktopPaths": [
+        "$XDG_CONFIG_HOME/amp"
+      ],
+      "env": {
+        "XDG_CONFIG_HOME": {
+          "default": "~/.config",
+          "empty": "default",
+          "tilde": "expand",
+          "relative": "reject"
+        }
+      },
+      "acceptedTypes": [
+        "stdio"
+      ],
+      "sources": [
+        {
+          "kind": "config",
+          "path": "$XDG_CONFIG_HOME/amp/settings.json",
+          "format": "json",
+          "container": [
+            "amp.mcpServers"
+          ],
+          "writable": true,
+          "entry": {
+            "typeField": null,
+            "typeValue": null,
+            "command": "string",
+            "defaults": {},
+            "overrides": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "claude",
+      "displayName": "Claude Code",
+      "aliases": [
+        "claude-code"
+      ],
+      "binaries": [
+        "claude"
+      ],
+      "desktopPaths": [
+        "~/.claude",
+        "~/.claude.json",
+        "$CLAUDE_CONFIG_DIR/.claude.json",
+        "$CLAUDE_CONFIG_DIR/mcp.json"
+      ],
+      "env": {
+        "CLAUDE_CONFIG_DIR": {
+          "default": "~",
+          "empty": "default",
+          "tilde": "expand",
+          "relative": "reject"
+        }
+      },
+      "acceptedTypes": [
+        "stdio"
+      ],
+      "sources": [
+        {
+          "kind": "config",
+          "path": "$CLAUDE_CONFIG_DIR/.claude.json",
+          "format": "json",
+          "container": [
+            "mcpServers"
+          ],
+          "writable": false
+        },
+        {
+          "kind": "config",
+          "path": "$CLAUDE_CONFIG_DIR/mcp.json",
+          "format": "json",
+          "container": [
+            "mcpServers"
+          ],
+          "writable": false,
+          "whenEnvSet": "CLAUDE_CONFIG_DIR"
+        }
+      ],
+      "cli": {
+        "add": [
+          "mcp",
+          "add",
+          "--scope",
+          "user",
+          "{name}",
+          "--",
+          "{command}",
+          "{args}"
+        ],
+        "remove": [
+          "mcp",
+          "remove",
+          "{name}",
+          "--scope",
+          "user"
+        ],
+        "stdin": null,
+        "successRequires": null,
+        "alreadyExists": [
+          "already exists",
+          "already configured"
+        ],
+        "notFound": [
+          "not found",
+          "does not exist",
+          "not registered",
+          "not configured",
+          "no mcp server"
+        ]
+      }
+    },
+    {
+      "id": "codebuddy",
+      "displayName": "CodeBuddy",
+      "aliases": [],
+      "binaries": [
+        "codebuddy"
+      ],
+      "desktopPaths": [
+        "$CODEBUDDY_CONFIG_DIR"
+      ],
+      "env": {
+        "CODEBUDDY_CONFIG_DIR": {
+          "default": "~/.codebuddy",
+          "empty": "default",
+          "tilde": "expand",
+          "relative": "reject"
+        }
+      },
+      "acceptedTypes": [
+        "stdio"
+      ],
+      "sources": [
+        {
+          "kind": "config",
+          "path": "$CODEBUDDY_CONFIG_DIR/.mcp.json",
+          "format": "json",
+          "container": [
+            "mcpServers"
+          ],
+          "writable": true,
+          "entry": {
+            "typeField": "type",
+            "typeValue": "stdio",
+            "command": "string",
+            "defaults": {},
+            "overrides": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "codex",
+      "displayName": "Codex",
+      "aliases": [],
+      "binaries": [
+        "codex"
+      ],
+      "desktopPaths": [
+        "$CODEX_HOME"
+      ],
+      "env": {
+        "CODEX_HOME": {
+          "default": "~/.codex",
+          "empty": "default",
+          "tilde": "expand",
+          "relative": "reject"
+        }
+      },
+      "acceptedTypes": [
+        "stdio"
+      ],
+      "sources": [
+        {
+          "kind": "config",
+          "path": "$CODEX_HOME/config.toml",
+          "format": "toml",
+          "container": [
+            "mcp_servers"
+          ],
+          "writable": false
+        }
+      ],
+      "cli": {
+        "add": [
+          "mcp",
+          "add",
+          "{name}",
+          "--",
+          "{command}",
+          "{args}"
+        ],
+        "remove": [
+          "mcp",
+          "remove",
+          "{name}"
+        ],
+        "stdin": null,
+        "successRequires": null,
+        "alreadyExists": [
+          "already exists",
+          "already configured"
+        ],
+        "notFound": [
+          "not found",
+          "does not exist",
+          "not registered",
+          "not configured",
+          "no mcp server"
+        ]
+      }
+    },
+    {
+      "id": "copilot",
+      "displayName": "GitHub Copilot CLI",
+      "aliases": [
+        "copilot-cli",
+        "github-copilot"
+      ],
+      "binaries": [
+        "copilot"
+      ],
+      "desktopPaths": [
+        "$COPILOT_HOME"
+      ],
+      "env": {
+        "COPILOT_HOME": {
+          "default": "~/.copilot",
+          "empty": "default",
+          "tilde": "reject",
+          "relative": "reject"
+        }
+      },
+      "acceptedTypes": [
+        "local",
+        "stdio"
+      ],
+      "sources": [
+        {
+          "kind": "config",
+          "path": "$COPILOT_HOME/mcp-config.json",
+          "format": "json",
+          "container": [
+            "mcpServers"
+          ],
+          "writable": true,
+          "entry": {
+            "typeField": "type",
+            "typeValue": "local",
+            "command": "string",
+            "defaults": {
+              "tools": [
+                "*"
+              ]
+            },
+            "overrides": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "crush",
+      "displayName": "Crush",
+      "aliases": [],
+      "binaries": [
+        "crush"
+      ],
+      "desktopPaths": [
+        "$XDG_CONFIG_HOME/crush"
+      ],
+      "env": {
+        "XDG_CONFIG_HOME": {
+          "default": "~/.config",
+          "empty": "default",
+          "tilde": "expand",
+          "relative": "reject"
+        }
+      },
+      "acceptedTypes": [
+        "stdio"
+      ],
+      "sources": [
+        {
+          "kind": "config",
+          "path": "$XDG_CONFIG_HOME/crush/crush.json",
+          "format": "json",
+          "container": [
+            "mcp"
+          ],
+          "writable": true,
+          "entry": {
+            "typeField": "type",
+            "typeValue": "stdio",
+            "command": "string",
+            "defaults": {},
+            "overrides": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "cursor-agent",
+      "displayName": "Cursor Agent",
+      "aliases": [
+        "cursor"
+      ],
+      "binaries": [
+        "cursor-agent",
+        "cursor"
+      ],
+      "desktopPaths": [
+        "~/.cursor"
+      ],
+      "env": {},
+      "acceptedTypes": [
+        "stdio"
+      ],
+      "sources": [
+        {
+          "kind": "config",
+          "path": "~/.cursor/mcp.json",
+          "format": "json",
+          "container": [
+            "mcpServers"
+          ],
+          "writable": true,
+          "entry": {
+            "typeField": "type",
+            "typeValue": "stdio",
+            "command": "string",
+            "defaults": {},
+            "overrides": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "devin",
+      "displayName": "Devin for Terminal",
+      "aliases": [],
+      "binaries": [
+        "devin"
+      ],
+      "desktopPaths": [
+        "$XDG_CONFIG_HOME/devin"
+      ],
+      "env": {
+        "XDG_CONFIG_HOME": {
+          "default": "~/.config",
+          "empty": "reject",
+          "tilde": "reject",
+          "relative": "reject",
+          "windows": {
+            "env": "APPDATA",
+            "default": "~/AppData/Roaming",
+            "empty": "reject",
+            "tilde": "reject",
+            "relative": "reject"
+          }
+        }
+      },
+      "acceptedTypes": [
+        "stdio"
+      ],
+      "sources": [
+        {
+          "kind": "config",
+          "path": "$XDG_CONFIG_HOME/devin/mcp_config.json",
+          "format": "json",
+          "container": [
+            "mcpServers"
+          ],
+          "writable": true,
+          "entry": {
+            "typeField": "transport",
+            "typeValue": "stdio",
+            "command": "string",
+            "defaults": {},
+            "overrides": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "droid",
+      "displayName": "Factory Droid",
+      "aliases": [
+        "factory-droid"
+      ],
+      "binaries": [
+        "droid"
+      ],
+      "desktopPaths": [
+        "~/.factory"
+      ],
+      "env": {},
+      "acceptedTypes": [
+        "stdio"
+      ],
+      "sources": [
+        {
+          "kind": "config",
+          "path": "~/.factory/mcp.json",
+          "format": "json",
+          "container": [
+            "mcpServers"
+          ],
+          "writable": true,
+          "entry": {
+            "typeField": "type",
+            "typeValue": "stdio",
+            "command": "string",
+            "defaults": {},
+            "overrides": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "gemini-cli",
+      "displayName": "Gemini CLI",
+      "aliases": [
+        "gemini"
+      ],
+      "binaries": [
+        "gemini"
+      ],
+      "desktopPaths": [],
+      "autoDiscovery": {
+        "mode": "binary-or-absolute-env-dir",
+        "env": "GEMINI_CLI_HOME"
+      },
+      "env": {
+        "GEMINI_CLI_HOME": {
+          "default": "~",
+          "empty": "default",
+          "tilde": "expand",
+          "relative": "reject"
+        }
+      },
+      "acceptedTypes": [
+        "stdio"
+      ],
+      "sources": [
+        {
+          "kind": "config",
+          "path": "$GEMINI_CLI_HOME/.gemini/settings.json",
+          "format": "json",
+          "container": [
+            "mcpServers"
+          ],
+          "writable": true,
+          "entry": {
+            "typeField": "type",
+            "typeValue": "stdio",
+            "command": "string",
+            "defaults": {},
+            "overrides": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "grok",
+      "displayName": "Grok CLI",
+      "aliases": [],
+      "binaries": [
+        "grok"
+      ],
+      "desktopPaths": [
+        "$GROK_HOME"
+      ],
+      "env": {
+        "GROK_HOME": {
+          "default": "~/.grok",
+          "empty": "default",
+          "tilde": "expand",
+          "relative": "reject"
+        }
+      },
+      "acceptedTypes": [
+        "stdio"
+      ],
+      "sources": [
+        {
+          "kind": "config",
+          "path": "$GROK_HOME/settings.json",
+          "format": "json",
+          "container": [
+            "mcpServers"
+          ],
+          "writable": false
+        },
+        {
+          "kind": "config",
+          "path": "$GROK_HOME/mcp.json",
+          "format": "json",
+          "container": [
+            "mcpServers"
+          ],
+          "writable": false
+        },
+        {
+          "kind": "config",
+          "path": "$GROK_HOME/config.toml",
+          "format": "toml",
+          "container": [
+            "mcp_servers"
+          ],
+          "writable": false
+        }
+      ],
+      "cli": {
+        "add": [
+          "mcp",
+          "add",
+          "--scope",
+          "user",
+          "{name}",
+          "--",
+          "{command}",
+          "{args}"
+        ],
+        "remove": [
+          "mcp",
+          "remove",
+          "--scope",
+          "user",
+          "{name}"
+        ],
+        "stdin": null,
+        "successRequires": null,
+        "alreadyExists": [
+          "already exists",
+          "already configured"
+        ],
+        "notFound": [
+          "not found",
+          "does not exist",
+          "not registered",
+          "not configured",
+          "no mcp server"
+        ]
+      }
+    },
+    {
+      "id": "hermes",
+      "displayName": "Hermes Agent",
+      "aliases": [
+        "hermes-agent"
+      ],
+      "binaries": [
+        "hermes"
+      ],
+      "desktopPaths": [
+        "$HERMES_HOME"
+      ],
+      "env": {
+        "HERMES_HOME": {
+          "default": "~/.hermes",
+          "empty": "default",
+          "tilde": "expand",
+          "relative": "reject"
+        }
+      },
+      "acceptedTypes": [
+        "stdio"
+      ],
+      "sources": [
+        {
+          "kind": "config",
+          "path": "$HERMES_HOME/config.yaml",
+          "format": "yaml",
+          "container": [
+            "mcp_servers"
+          ],
+          "writable": false
+        }
+      ],
+      "cli": {
+        "add": [
+          "mcp",
+          "add",
+          "{name}",
+          "--",
+          "{command}",
+          "{args}"
+        ],
+        "remove": [
+          "mcp",
+          "remove",
+          "{name}"
+        ],
+        "stdin": "\n",
+        "successRequires": "Saved '{name}'",
+        "alreadyExists": [
+          "already exists",
+          "already configured"
+        ],
+        "notFound": [
+          "not found",
+          "does not exist",
+          "not registered",
+          "not configured",
+          "no mcp server"
+        ]
+      }
+    },
+    {
+      "id": "junie",
+      "displayName": "Junie",
+      "aliases": [],
+      "binaries": [
+        "junie"
+      ],
+      "desktopPaths": [
+        "$JUNIE_HOME"
+      ],
+      "env": {
+        "JUNIE_HOME": {
+          "default": "~/.junie",
+          "empty": "default",
+          "tilde": "expand",
+          "relative": "reject"
+        }
+      },
+      "acceptedTypes": [
+        "stdio"
+      ],
+      "sources": [
+        {
+          "kind": "config",
+          "path": "$JUNIE_HOME/mcp/mcp.json",
+          "format": "json",
+          "container": [
+            "mcpServers"
+          ],
+          "writable": true,
+          "entry": {
+            "typeField": null,
+            "typeValue": null,
+            "command": "string",
+            "defaults": {},
+            "overrides": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "kimi",
+      "displayName": "Kimi Code",
+      "aliases": [
+        "kimi-code",
+        "kimi-cli",
+        "kimi-code-cli"
+      ],
+      "binaries": [
+        "kimi"
+      ],
+      "desktopPaths": [
+        "$KIMI_CODE_HOME",
+        "~/.kimi"
+      ],
+      "env": {
+        "KIMI_CODE_HOME": {
+          "default": "~/.kimi-code",
+          "empty": "default",
+          "tilde": "expand",
+          "relative": "reject"
+        }
+      },
+      "acceptedTypes": [
+        "stdio"
+      ],
+      "sources": [
+        {
+          "kind": "config",
+          "path": "$KIMI_CODE_HOME/mcp.json",
+          "format": "json",
+          "container": [
+            "mcpServers"
+          ],
+          "writable": true,
+          "entry": {
+            "typeField": "type",
+            "typeValue": "stdio",
+            "command": "string",
+            "defaults": {},
+            "overrides": {}
+          }
+        },
+        {
+          "kind": "config",
+          "path": "~/.kimi/mcp.json",
+          "format": "json",
+          "container": [
+            "mcpServers"
+          ],
+          "writable": false,
+          "whenEnvUnset": "KIMI_CODE_HOME"
+        }
+      ]
+    },
+    {
+      "id": "kiro",
+      "displayName": "Kiro CLI",
+      "aliases": [
+        "kiro-cli"
+      ],
+      "binaries": [
+        "kiro-cli",
+        "kiro"
+      ],
+      "desktopPaths": [
+        "~/.kiro"
+      ],
+      "env": {},
+      "acceptedTypes": [
+        "stdio"
+      ],
+      "sources": [
+        {
+          "kind": "config",
+          "path": "~/.kiro/settings/mcp.json",
+          "format": "json",
+          "container": [
+            "mcpServers"
+          ],
+          "writable": true,
+          "entry": {
+            "typeField": "type",
+            "typeValue": "stdio",
+            "command": "string",
+            "defaults": {},
+            "overrides": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "opencode",
+      "displayName": "OpenCode",
+      "aliases": [],
+      "binaries": [
+        "opencode"
+      ],
+      "desktopPaths": [
+        "$XDG_CONFIG_HOME/opencode"
+      ],
+      "env": {
+        "XDG_CONFIG_HOME": {
+          "default": "~/.config",
+          "empty": "default",
+          "tilde": "expand",
+          "relative": "reject"
+        },
+        "OPENCODE_CONFIG": {
+          "barrier": true
+        },
+        "OPENCODE_CONFIG_DIR": {
+          "barrier": true
+        }
+      },
+      "acceptedTypes": [
+        "local"
+      ],
+      "sources": [
+        {
+          "kind": "barrier",
+          "path": "$XDG_CONFIG_HOME/opencode/opencode.jsonc"
+        },
+        {
+          "kind": "config",
+          "path": "$XDG_CONFIG_HOME/opencode/opencode.json",
+          "format": "json",
+          "container": [
+            "mcp"
+          ],
+          "nestedContainer": [
+            "mcp",
+            "servers"
+          ],
+          "writable": true,
+          "entry": {
+            "typeField": "type",
+            "typeValue": "local",
+            "command": "array",
+            "overrides": {
+              "enabled": true
+            },
+            "defaults": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "pi",
+      "displayName": "Pi",
+      "aliases": [],
+      "binaries": [
+        "pi"
+      ],
+      "desktopPaths": [
+        "$PI_CODING_AGENT_DIR"
+      ],
+      "env": {
+        "PI_CODING_AGENT_DIR": {
+          "default": "~/.pi/agent",
+          "empty": "default",
+          "tilde": "expand",
+          "relative": "reject"
+        }
+      },
+      "acceptedTypes": [
+        "stdio"
+      ],
+      "sources": [
+        {
+          "kind": "config",
+          "path": "$PI_CODING_AGENT_DIR/mcp.json",
+          "format": "json",
+          "container": [
+            "mcpServers"
+          ],
+          "writable": true,
+          "entry": {
+            "typeField": "type",
+            "typeValue": "stdio",
+            "command": "string",
+            "defaults": {},
+            "overrides": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "qoder",
+      "displayName": "Qoder",
+      "aliases": [
+        "qoder-cli",
+        "qodercli"
+      ],
+      "binaries": [
+        "qoder",
+        "qodercli"
+      ],
+      "desktopPaths": [
+        "$QODER_CONFIG_DIR"
+      ],
+      "env": {
+        "QODER_CONFIG_DIR": {
+          "default": "~/.qoder",
+          "empty": "default",
+          "tilde": "expand",
+          "relative": "reject"
+        }
+      },
+      "acceptedTypes": [
+        "stdio"
+      ],
+      "sources": [
+        {
+          "kind": "config",
+          "path": "$QODER_CONFIG_DIR/settings.json",
+          "format": "json",
+          "container": [
+            "mcpServers"
+          ],
+          "writable": true,
+          "entry": {
+            "typeField": "type",
+            "typeValue": "stdio",
+            "command": "string",
+            "defaults": {},
+            "overrides": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "qwen",
+      "displayName": "Qwen Code",
+      "aliases": [
+        "qwen-code"
+      ],
+      "binaries": [
+        "qwen"
+      ],
+      "desktopPaths": [
+        "$QWEN_HOME"
+      ],
+      "env": {
+        "QWEN_HOME": {
+          "default": "~/.qwen",
+          "empty": "default",
+          "tilde": "expand",
+          "relative": "reject"
+        }
+      },
+      "acceptedTypes": [
+        "stdio"
+      ],
+      "sources": [
+        {
+          "kind": "config",
+          "path": "$QWEN_HOME/settings.json",
+          "format": "json",
+          "container": [
+            "mcpServers"
+          ],
+          "writable": true,
+          "entry": {
+            "typeField": "type",
+            "typeValue": "stdio",
+            "command": "string",
+            "defaults": {},
+            "overrides": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "rx",
+      "displayName": "Rx",
+      "aliases": [
+        "rx-agent",
+        "rxa"
+      ],
+      "binaries": [
+        "rx",
+        "rxa"
+      ],
+      "desktopPaths": [
+        "$RX_HOME"
+      ],
+      "env": {
+        "RX_HOME": {
+          "default": "~/.rx",
+          "empty": "default",
+          "tilde": "expand",
+          "relative": "reject"
+        }
+      },
+      "acceptedTypes": [
+        "stdio"
+      ],
+      "sources": [
+        {
+          "kind": "config",
+          "path": "$RX_HOME/mcp.json",
+          "format": "json",
+          "container": [
+            "mcpServers"
+          ],
+          "writable": true,
+          "entry": {
+            "typeField": "type",
+            "typeValue": "stdio",
+            "command": "string",
+            "defaults": {},
+            "overrides": {}
+          }
+        }
+      ]
+    }
+  ]
+}

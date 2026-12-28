@@ -504,6 +504,17 @@ if (!flags.noCleanRoom && problems.length === 0) {
       fs.cpSync(path.join(repoRoot, "rust", "src"), path.join(cleanRoot, "rust", "src"), {
         recursive: true,
       });
+      const synced = spawnSync(
+        process.execPath,
+        [path.join(repoRoot, "scripts", "sync-catalog.mjs"), "--root", cleanRoot],
+        { stdio: "inherit" },
+      );
+      if (synced.error || synced.status !== 0) {
+        reportProblem(
+          "clean-room",
+          `regenerating rust/src/hosts.generated.json from the mutated catalog failed`,
+        );
+      }
     }
     if (problems.length === 0) {
       if (!fs.existsSync(path.join(cleanRoot, "rust", "Cargo.toml"))) {

@@ -1,5 +1,7 @@
 use crate::error::{Category, Failure, Result};
-use crate::spec::{EmptyPolicy, EnvPathPolicy, EnvVarPolicy, HostSpec, RelativePolicy, TildePolicy};
+use crate::spec::{
+    EmptyPolicy, EnvPathPolicy, EnvVarPolicy, HostSpec, RelativePolicy, TildePolicy,
+};
 use std::collections::BTreeMap;
 use std::env;
 use std::fs::{self, OpenOptions};
@@ -86,7 +88,9 @@ fn is_executable(path: &Path) -> bool {
 
 #[cfg(not(unix))]
 fn is_executable(path: &Path) -> bool {
-    fs::metadata(path).map(|meta| meta.is_file()).unwrap_or(false)
+    fs::metadata(path)
+        .map(|meta| meta.is_file())
+        .unwrap_or(false)
 }
 
 enum TemplateRoot<'a> {
@@ -141,7 +145,10 @@ fn expand_tilde(value: &str, home: &Path) -> Result<PathBuf> {
     ))
 }
 
-pub(crate) fn effective_policy(policy: &EnvVarPolicy, template_var: &str) -> Result<(String, EnvPathPolicy)> {
+pub(crate) fn effective_policy(
+    policy: &EnvVarPolicy,
+    template_var: &str,
+) -> Result<(String, EnvPathPolicy)> {
     if policy.barrier {
         return Err(Failure::new(
             Category::InvalidConfig,
@@ -222,7 +229,9 @@ pub fn resolve_template(template: &str, host: &HostSpec, ctx: &Context) -> Resul
                     let value = validate_env_value(&env_name, raw)?;
                     if value.is_empty() {
                         match path_policy.empty {
-                            EmptyPolicy::Default => expand_default(&path_policy.default, &ctx.home)?,
+                            EmptyPolicy::Default => {
+                                expand_default(&path_policy.default, &ctx.home)?
+                            }
                             EmptyPolicy::Reject => {
                                 return Err(Failure::new(
                                     Category::InvalidEnv,
@@ -290,7 +299,11 @@ pub fn first_barrier_env(host: &HostSpec, ctx: &Context) -> Option<String> {
         .map(|(name, _)| name.clone())
 }
 
-pub fn source_gate(when_env_set: &Option<String>, when_env_unset: &Option<String>, ctx: &Context) -> bool {
+pub fn source_gate(
+    when_env_set: &Option<String>,
+    when_env_unset: &Option<String>,
+    ctx: &Context,
+) -> bool {
     if let Some(name) = when_env_set {
         if !env_nonempty(ctx, name) {
             return false;
@@ -330,7 +343,10 @@ pub fn atomic_write(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     ));
     let existing_permissions = fs::metadata(&target).ok().map(|meta| meta.permissions());
     let result = (|| -> std::io::Result<()> {
-        let mut file = OpenOptions::new().write(true).create_new(true).open(&temp)?;
+        let mut file = OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&temp)?;
         if let Some(permissions) = existing_permissions {
             fs::set_permissions(&temp, permissions)?;
         }

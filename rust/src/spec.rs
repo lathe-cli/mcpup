@@ -111,6 +111,7 @@ pub enum ConfigFormat {
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]
+#[allow(clippy::large_enum_variant)]
 pub enum SourceSpec {
     Config {
         path: String,
@@ -196,7 +197,7 @@ impl HostSpec {
     }
 }
 
-const EMBEDDED: &str = include_str!("../../spec/hosts.json");
+const EMBEDDED: &str = include_str!("hosts.generated.json");
 
 impl Catalog {
     pub fn load() -> Result<Catalog> {
@@ -243,7 +244,10 @@ impl Catalog {
                     if *format != ConfigFormat::Json || entry.is_none() {
                         return Err(Failure::new(
                             Category::InvalidConfig,
-                            format!("{}: writable source must be JSON with an entry policy", host.id),
+                            format!(
+                                "{}: writable source must be JSON with an entry policy",
+                                host.id
+                            ),
                         ));
                     }
                     if let Some(nested) = nested_container {
@@ -287,7 +291,8 @@ impl Catalog {
     }
 
     pub fn host_by_name(&self, name: &str) -> Option<&HostSpec> {
-        self.host_index_by_name(name).map(|index| &self.hosts[index])
+        self.host_index_by_name(name)
+            .map(|index| &self.hosts[index])
     }
 
     pub fn host_index_by_name(&self, name: &str) -> Option<usize> {
