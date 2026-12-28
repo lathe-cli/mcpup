@@ -62,7 +62,7 @@ An environment path value is checked before its policy applies. A value with lea
 
 A barrier variable marks layered configuration. A non-empty barrier variable makes the host indeterminate or blocks a write with `not-lossless`. The same rule applies to a barrier source path that exists.
 
-The catalog order is alphabetical by host ID. Host selection keeps catalog order. Automatic mode is selected by `Auto`, `auto`, `*`, `all`, an empty host list, or a list that contains any of `auto`, `*`, and `all`. Automatic mode selects each present host. An explicit list or a single name resolves IDs and aliases after trimming whitespace and ignoring case, removes duplicates, and fails the whole request with `unknown-host` when one name is unknown.
+The catalog order is alphabetical by host ID. Host selection keeps catalog order. Automatic mode is selected by `Auto`, `auto`, `*`, `all`, an empty host list, or a list that contains any of `auto`, `*`, and `all`. For detection, automatic mode selects each present host. For install and uninstall, automatic mode selects each present host that has a resolved CLI binary on `PATH` or a writable configuration source, before prompting, dry-run, or execution. An explicit list or a single name resolves IDs and aliases after trimming whitespace and ignoring case, removes duplicates, and fails the whole request with `unknown-host` when one name is unknown. Explicit selection still returns `executable-not-found` for a CLI-only host whose binary is not on `PATH`.
 
 ## Presence and automatic discovery
 
@@ -78,7 +78,7 @@ Detection never starts a child process and never writes a file.
 
 ## Detection states
 
-Each detection result has state `configured`, `missing`, or `indeterminate`, and an optional reason.
+Each detection result has state `configured`, `missing`, or `indeterminate`, and an optional reason. `HostState::Missing` (`missing`) means that no applicable configuration source contains an entry for the requested server. It does not indicate whether the host executable is installed or available on `PATH`. Explicit selection can return `missing` for an absent host. `HostState::Configured` (`configured`) indicates only that a configuration source contains an entry for the requested server.
 
 | Reason | Cause |
 | --- | --- |
@@ -221,7 +221,7 @@ The native CLI path runs only for a host with a CLI policy and a binary on `PATH
 2. Pass arguments directly to the child without a shell.
 3. Set stdin to null when `cli.stdin` is null. Otherwise pipe the literal `cli.stdin` value, which is one newline for `hermes`, and close the pipe. A closed pipe from a child that exits early does not fail the command.
 4. Capture stdout and stderr. Combine them as stdout, one newline, then stderr.
-5. Match `alreadyExists`, `notFound`, and `successRequires` patterns against the combined text without case sensitivity. Replace `{name}` in `successRequires`.
+5. Match `alreadyExists`, non-zero `notFound`, and `successRequires` patterns against the combined text without case sensitivity. Zero-exit uninstall not-found matching checks stdout only. Replace `{name}` in `successRequires`.
 6. The child uses the environment and working directory from `Context`. The caller does not connect a TTY.
 
 CLI install steps:
@@ -229,14 +229,14 @@ CLI install steps:
 1. Run a read-only preflight. Barrier variables and paths return `not-lossless`. Each gated config source must parse and have a valid container. An existing non-object entry returns `invalid-config`. An existing non-stdio entry returns `non-stdio-transport`. An invalid environment path returns `invalid-env`. An unreadable file returns `io-error`. No child process starts after a preflight failure.
 2. In dry-run, return outcome `installed`, `changed: false`, the add command, and a plan message.
 3. Run the add command. On success without an already-exists pattern, check `successRequires`, then return `installed` with `changed: true`.
-4. If the add output matches an already-exists pattern, run the remove command, ignore its result, and run the add command again. A success without the pattern passes the success check. A repeated pattern returns `already-exists`. Any other retry failure returns `command-failed`.
-5. A failed add without an already-exists pattern returns `command-failed`.
+4. If the add output matches an already-exists pattern, run the remove command, keep its exit outcome for failure diagnostics, and run the add command again. A success without the pattern passes the success check. A repeated pattern returns `already-exists` and records any remove failure status in the diagnostic message. Any other retry failure (including spawn/wait errors, non-zero exit, or missing confirmation) preserves its error category and records whether the remove step failed or succeeded.
+5. A failed add without an already-exists pattern returns `command-failed` with the binary name, stage, and exit status. Default error messages do not echo raw child stdout or stderr.
 
 CLI uninstall steps:
 
 1. Run the same preflight.
 2. In dry-run, return outcome `uninstalled`, `changed: false`, the remove command, and a plan message.
-3. Run the remove command. Success returns `uninstalled` with `changed: true`. A not-found match returns `unchanged` with `changed: false`. Other failures return `command-failed`.
+3. Run the remove command. When the command exits zero and every non-empty stdout line matches a `cli.notFound` pattern with no `policy.notFoundExclusions` phrase and names the server as one token, return `unchanged` with `changed: false`. Any other zero exit returns `uninstalled` with `changed: true`. A non-zero exit with a not-found match on combined output returns `unchanged` with `changed: false`. Other failures return `command-failed` with the binary name, stage, and exit status.
 
 A line is a not-found match when it contains a `cli.notFound` pattern, contains no `policy.notFoundExclusions` phrase, and either names the server as one token or contains a `policy.notFoundWithoutName` pattern. Splitting a line at characters other than ASCII alphanumeric, `_`, `-`, `/`, `\`, and `.` gives the tokens of that line.
 

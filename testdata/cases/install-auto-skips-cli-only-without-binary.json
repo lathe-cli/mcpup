@@ -1,0 +1,59 @@
+{
+  "id": "install-auto-skips-cli-only-without-binary",
+  "description": "Auto install skips a CLI-only host detected only by desktopPaths while still installing actionable hosts.",
+  "operation": "install",
+  "request": {
+    "server": {
+      "name": "recall",
+      "executable": "recall",
+      "args": [
+        "mcp"
+      ]
+    },
+    "hosts": "auto"
+  },
+  "sandbox": {
+    "dirs": [
+      "home/.claude"
+    ],
+    "files": {
+      "home/.factory/mcp.json": "{\n  \"mcpServers\": {}\n}\n"
+    }
+  },
+  "expected": {
+    "ok": true,
+    "canceled": false,
+    "error": null,
+    "results": [
+      {
+        "host": "droid",
+        "outcome": "installed",
+        "changed": true,
+        "error": null,
+        "path": "~/.factory/mcp.json",
+        "message": "installed droid (~/.factory/mcp.json)"
+      }
+    ],
+    "messagesContain": [
+      "installed droid (~/.factory/mcp.json)"
+    ],
+    "messagesNotContain": [
+      "claude"
+    ],
+    "json": {
+      "home/.factory/mcp.json": {
+        "mcpServers": {
+          "recall": {
+            "type": "stdio",
+            "command": "recall",
+            "args": [
+              "mcp"
+            ]
+          }
+        }
+      }
+    },
+    "commands": []
+  },
+  "$schema": "./cases.schema.json"
+}
