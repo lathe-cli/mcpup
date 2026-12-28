@@ -28,7 +28,11 @@ pub fn read_doc(path: &Path, format: ConfigFormat, writable: bool) -> Doc {
         Err(_) => return Doc::Indeterminate(Reason::Unreadable),
     };
     let mut text = String::new();
-    if file.take(MAX_CONFIG_BYTES + 1).read_to_string(&mut text).is_err() {
+    if file
+        .take(MAX_CONFIG_BYTES + 1)
+        .read_to_string(&mut text)
+        .is_err()
+    {
         return Doc::Indeterminate(Reason::Unreadable);
     }
     if text.len() as u64 > MAX_CONFIG_BYTES {
@@ -181,7 +185,10 @@ fn strip_trailing_commas(text: &str) -> Option<String> {
     Some(out)
 }
 
-fn walk<'a>(root: &'a Map<String, Value>, path: &[String]) -> Result<Option<&'a Map<String, Value>>, Reason> {
+fn walk<'a>(
+    root: &'a Map<String, Value>,
+    path: &[String],
+) -> Result<Option<&'a Map<String, Value>>, Reason> {
     if path.is_empty() {
         return Ok(Some(root));
     }

@@ -214,7 +214,10 @@ pub fn host_present(host: &HostSpec, ctx: &Context) -> bool {
 }
 
 pub(crate) fn is_auto_selector(name: &str) -> bool {
-    matches!(name.trim().to_ascii_lowercase().as_str(), "*" | "auto" | "all")
+    matches!(
+        name.trim().to_ascii_lowercase().as_str(),
+        "*" | "auto" | "all"
+    )
 }
 
 fn select_hosts(catalog: &Catalog, ctx: &Context, selector: &HostSelector) -> Result<Vec<usize>> {
@@ -256,7 +259,10 @@ fn detect_one(host: &HostSpec, ctx: &Context, server_name: &str) -> HostDetectio
         if let SourceSpec::Barrier { path } = source {
             match paths::resolve_template(path, host, ctx) {
                 Err(failure) => {
-                    return result(HostState::Indeterminate, Some(reason_from_failure(&failure)))
+                    return result(
+                        HostState::Indeterminate,
+                        Some(reason_from_failure(&failure)),
+                    )
                 }
                 Ok(resolved) => {
                     if resolved.exists() {
@@ -328,7 +334,11 @@ fn detect_one(host: &HostSpec, ctx: &Context, server_name: &str) -> HostDetectio
     }
 }
 
-pub fn detect_hosts(catalog: &Catalog, ctx: &Context, options: &DetectOptions) -> Result<Vec<HostDetection>> {
+pub fn detect_hosts(
+    catalog: &Catalog,
+    ctx: &Context,
+    options: &DetectOptions,
+) -> Result<Vec<HostDetection>> {
     validate_server_name(&options.server_name)?;
     let hosts = select_hosts(catalog, ctx, &options.hosts)?;
     Ok(hosts
@@ -337,7 +347,11 @@ pub fn detect_hosts(catalog: &Catalog, ctx: &Context, options: &DetectOptions) -
         .collect())
 }
 
-pub fn install_server(catalog: &Catalog, ctx: &Context, options: &InstallOptions) -> Result<OperationReport> {
+pub fn install_server(
+    catalog: &Catalog,
+    ctx: &Context,
+    options: &InstallOptions,
+) -> Result<OperationReport> {
     install_server_with_prompt_io(catalog, ctx, options, &mut StdPromptIo)
 }
 
@@ -421,7 +435,9 @@ pub fn install_server_with_prompt_io(
             }
         }
     }
-    let ok = results.iter().all(|outcome| outcome.outcome != Outcome::Error);
+    let ok = results
+        .iter()
+        .all(|outcome| outcome.outcome != Outcome::Error);
     Ok(sanitize_report(OperationReport {
         ok,
         canceled: false,
@@ -430,7 +446,11 @@ pub fn install_server_with_prompt_io(
     }))
 }
 
-pub fn uninstall_server(catalog: &Catalog, ctx: &Context, options: &InstallOptions) -> Result<OperationReport> {
+pub fn uninstall_server(
+    catalog: &Catalog,
+    ctx: &Context,
+    options: &InstallOptions,
+) -> Result<OperationReport> {
     validate_server_name(&options.server.name)?;
     let hosts = select_hosts(catalog, ctx, &options.hosts)?;
     let mut messages = Vec::new();
@@ -448,7 +468,9 @@ pub fn uninstall_server(catalog: &Catalog, ctx: &Context, options: &InstallOptio
             }
         }
     }
-    let ok = results.iter().all(|outcome| outcome.outcome != Outcome::Error);
+    let ok = results
+        .iter()
+        .all(|outcome| outcome.outcome != Outcome::Error);
     Ok(sanitize_report(OperationReport {
         ok,
         canceled: false,
@@ -471,7 +493,10 @@ fn sanitize_report(mut report: OperationReport) -> OperationReport {
 
 fn validate_server_name(name: &str) -> Result<()> {
     if name.trim().is_empty() {
-        return Err(Failure::new(Category::InvalidRequest, "server name must not be empty"));
+        return Err(Failure::new(
+            Category::InvalidRequest,
+            "server name must not be empty",
+        ));
     }
     if name.starts_with('-') {
         return Err(Failure::new(
@@ -1098,11 +1123,18 @@ fn line_names_server(line: &str, name: &str) -> bool {
     let lowered = line.to_lowercase();
     let needle = name.to_lowercase();
     lowered
-        .split(|ch: char| !(ch.is_ascii_alphanumeric() || matches!(ch, '_' | '-' | '/' | '\\' | '.')))
+        .split(|ch: char| {
+            !(ch.is_ascii_alphanumeric() || matches!(ch, '_' | '-' | '/' | '\\' | '.'))
+        })
         .any(|token| token == needle)
 }
 
-fn matches_not_found(text: &str, cli: &CliPolicy, server_name: &str, policy: &crate::spec::Policy) -> bool {
+fn matches_not_found(
+    text: &str,
+    cli: &CliPolicy,
+    server_name: &str,
+    policy: &crate::spec::Policy,
+) -> bool {
     text.lines().any(|line| {
         let lowered = line.to_lowercase();
         if policy
@@ -1166,7 +1198,12 @@ fn with_program(program: &str, rest: &[String]) -> Vec<String> {
     argv
 }
 
-fn check_add_success(run: &CliRun, cli: &CliPolicy, server: &Server, host: &HostSpec) -> Result<()> {
+fn check_add_success(
+    run: &CliRun,
+    cli: &CliPolicy,
+    server: &Server,
+    host: &HostSpec,
+) -> Result<()> {
     if !run.success {
         return Err(Failure::new(
             Category::CommandFailed,
@@ -1314,7 +1351,11 @@ fn uninstall_cli(
 }
 
 pub fn quote_arg(arg: &str) -> String {
-    if arg.is_empty() || arg.chars().any(|c| c.is_whitespace() || c == '\'' || c == '"') {
+    if arg.is_empty()
+        || arg
+            .chars()
+            .any(|c| c.is_whitespace() || c == '\'' || c == '"')
+    {
         format!("'{}'", arg.replace('\'', "'\\''"))
     } else {
         arg.to_string()
