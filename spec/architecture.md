@@ -260,11 +260,11 @@ Each config write uses one replacement sequence:
 
 1. If the target path is a symlink, resolve it to its canonical target. Keep the symlink itself in place.
 2. Create missing parent directories of the target.
-3. Create a unique temporary file in the target directory with the name `.<file>.mcpup-tmp-<pid>-<counter>`. Creation uses exclusive create mode.
-4. When the target exists, copy its permission mode to the temporary file.
-5. Write all bytes and sync the file.
-6. Rename the temporary file over the target in the same directory.
-7. Remove the temporary file when any step fails.
+3. Create a unique temporary file in the target directory with the name `.<file>.mcpup-tmp-<pid>-<counter>-<nonce>`. Creation uses exclusive create mode (`create_new`), sets Unix mode `0600` at open time (subject to process umask, so a new file has mode at most `0600`), and retries on collision without removing any pre-existing file.
+4. Write all bytes to the open temporary file.
+5. When the target exists, apply its permission mode to the open temporary file descriptor.
+6. Sync the temporary file and rename it over the target in the same directory.
+7. Remove only a temporary file created by this call when a subsequent step fails.
 
 A write error returns category `io-error`. The rename keeps the file mode of an existing target. Ownership, ACLs, and extended attributes are outside the v0.1 contract. Windows behavior for `windows` environment policies is specified in the catalog but is not verified in v0.1.
 
