@@ -77,12 +77,14 @@ fn parse_toml(text: &str) -> Result<Value, Reason> {
 }
 
 fn parse_yaml(text: &str) -> Result<Value, Reason> {
-    let value: serde_yaml::Value =
-        serde_yaml::from_str(text).map_err(|_| Reason::MalformedConfig)?;
+    let mut options = serde_saphyr::Options::default();
+    options.merge_keys = serde_saphyr::MergeKeyPolicy::AsOrdinary;
+    let value: Value =
+        serde_saphyr::from_str_with_options(text, options).map_err(|_| Reason::MalformedConfig)?;
     if value.is_null() {
         return Ok(Value::Object(Map::new()));
     }
-    serde_json::to_value(value).map_err(|_| Reason::MalformedConfig)
+    Ok(value)
 }
 
 pub fn strip_jsonc(text: &str) -> Option<String> {
@@ -273,4 +275,38 @@ pub fn entry_is_non_stdio(
         }
     }
     false
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parse_yaml_handles_null_comments_merge_keys_and_errors() {
+        assert_eq!(parse_yaml("null\n").unwrap(), Value::Object(Map::new()));
+        assert_eq!(
+            parse_yaml("# comment only\n").unwrap(),
+            Value::Object(Map::new())
+        );
+
+        let mapping = parse_yaml("mcp_servers:\n  confer:\n    command: confer\n").unwrap();
+        assert_eq!(mapping["mcp_servers"]["confer"]["command"], "confer");
+
+        let merge_doc = parse_yaml("base: &b\n  command: base\nmcp_servers:\n  <<: *b\n").unwrap();
+        assert!(merge_doc["mcp_servers"].get("command").is_none());
+        assert_eq!(merge_doc["mcp_servers"]["<<"]["command"], "base");
+
+        assert!(matches!(
+            parse_yaml("mcp_servers: [\n"),
+            Err(Reason::MalformedConfig)
+        ));
+        assert!(matches!(
+            parse_yaml("a: 1\n---\nb: 2\n"),
+            Err(Reason::MalformedConfig)
+        ));
+        assert!(matches!(
+            parse_yaml("a: 1\na: 2\n"),
+            Err(Reason::MalformedConfig)
+        ));
+    }
 }
