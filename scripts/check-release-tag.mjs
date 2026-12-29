@@ -23,6 +23,9 @@ if (git("rev-parse", "HEAD") !== git("rev-parse", `refs/tags/${tag}^{commit}`)) 
   throw new Error(`HEAD does not match release tag: ${tag}`);
 }
 if (process.env.GITHUB_OUTPUT) {
-  appendFileSync(process.env.GITHUB_OUTPUT, `version=${version}\n`);
+  appendFileSync(
+    process.env.GITHUB_OUTPUT,
+    `version=${version}\nis_prerelease=${version.includes("-")}\n`,
+  );
 }
 console.log(`Release versions match: ${tag} (crate ${crateVersion})`);

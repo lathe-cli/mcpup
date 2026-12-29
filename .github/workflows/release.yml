@@ -56,3 +56,13 @@ jobs:
           cargo publish --locked
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.crate_auth.outputs.token }}
+      - name: Show GitHub Release settings
+        env:
+          IS_PRERELEASE: ${{ steps.meta.outputs.is_prerelease }}
+        run: |
+          case "$IS_PRERELEASE" in
+            true) flags="--prerelease --latest=false" ;;
+            false) flags="--latest" ;;
+            *) exit 1 ;;
+          esac
+          printf 'Use gh release create for %s with %s.\n' "$RELEASE_TAG" "$flags" >> "$GITHUB_STEP_SUMMARY"
