@@ -29,3 +29,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 The host catalog is generated from `spec/hosts.json` and embedded at compile
 time. See the repository for the catalog, the conformance suite, and the
 architecture document.
+
+`detect_hosts` reports server configuration state per host: `HostState::Missing`
+means no applicable configuration source contains the requested server entry. It
+does not mean the host binary is missing from `PATH`. For `install_server` and
+`uninstall_server`, `HostSelector::Auto` selects only present hosts that have a
+resolved CLI binary on `PATH` or a writable configuration source.

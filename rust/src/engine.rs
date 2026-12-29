@@ -8,7 +8,7 @@ use crate::spec::{
 use serde_json::{Map, Value};
 use std::io::{IsTerminal, Write};
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::{Command, ExitStatus, Stdio};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Server {
@@ -220,6 +220,10 @@ pub(crate) fn is_auto_selector(name: &str) -> bool {
     )
 }
 
+fn host_has_action_target(host: &HostSpec, ctx: &Context) -> bool {
+    selected_cli(host, ctx).is_some() || host.writable_source_index().is_some()
+}
+
 fn select_hosts(catalog: &Catalog, ctx: &Context, selector: &HostSelector) -> Result<Vec<usize>> {
     match selector {
         HostSelector::Auto => Ok((0..catalog.hosts.len())
@@ -229,6 +233,32 @@ fn select_hosts(catalog: &Catalog, ctx: &Context, selector: &HostSelector) -> Re
             if names.is_empty() || names.iter().any(|name| is_auto_selector(name)) {
                 return Ok((0..catalog.hosts.len())
                     .filter(|&index| host_present(&catalog.hosts[index], ctx))
+                    .collect());
+            }
+            catalog.resolve_selection(names)
+        }
+    }
+}
+
+fn select_action_hosts(
+    catalog: &Catalog,
+    ctx: &Context,
+    selector: &HostSelector,
+) -> Result<Vec<usize>> {
+    match selector {
+        HostSelector::Auto => Ok((0..catalog.hosts.len())
+            .filter(|&index| {
+                let host = &catalog.hosts[index];
+                host_present(host, ctx) && host_has_action_target(host, ctx)
+            })
+            .collect()),
+        HostSelector::Explicit(names) => {
+            if names.is_empty() || names.iter().any(|name| is_auto_selector(name)) {
+                return Ok((0..catalog.hosts.len())
+                    .filter(|&index| {
+                        let host = &catalog.hosts[index];
+                        host_present(host, ctx) && host_has_action_target(host, ctx)
+                    })
                     .collect());
             }
             catalog.resolve_selection(names)
@@ -362,7 +392,7 @@ pub fn install_server_with_prompt_io(
     io: &mut dyn PromptIo,
 ) -> Result<OperationReport> {
     validate_server(&options.server)?;
-    let hosts = select_hosts(catalog, ctx, &options.hosts)?;
+    let hosts = select_action_hosts(catalog, ctx, &options.hosts)?;
     let mut messages: Vec<String> = Vec::new();
     let prompting = options.prompt == PromptPolicy::TerminalDefaultNo
         && !options.dry_run
@@ -452,7 +482,7 @@ pub fn uninstall_server(
     options: &InstallOptions,
 ) -> Result<OperationReport> {
     validate_server_name(&options.server.name)?;
-    let hosts = select_hosts(catalog, ctx, &options.hosts)?;
+    let hosts = select_action_hosts(catalog, ctx, &options.hosts)?;
     let mut messages = Vec::new();
     let mut results = Vec::new();
     for &index in &hosts {
@@ -1059,8 +1089,22 @@ fn preflight_cli(
 }
 
 struct CliRun {
-    success: bool,
+    status: ExitStatus,
+    stdout: String,
     combined: String,
+}
+
+impl CliRun {
+    fn success(&self) -> bool {
+        self.status.success()
+    }
+}
+
+fn format_exit_status(status: ExitStatus) -> String {
+    match status.code() {
+        Some(code) => format!("exited with status {code}"),
+        None => format!("terminated ({status})"),
+    }
 }
 
 fn run_cli(
@@ -1099,11 +1143,13 @@ fn run_cli(
             format!("{}: wait {}: {error}", host.id, argv[0]),
         )
     })?;
-    let mut combined = String::from_utf8_lossy(&output.stdout).into_owned();
+    let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
+    let mut combined = stdout.clone();
     combined.push('\n');
     combined.push_str(&String::from_utf8_lossy(&output.stderr));
     Ok(CliRun {
-        success: output.status.success(),
+        status: output.status,
+        stdout,
         combined,
     })
 }
@@ -1159,6 +1205,34 @@ fn matches_not_found(
     })
 }
 
+fn matches_exit_zero_not_found(
+    stdout: &str,
+    cli: &CliPolicy,
+    server_name: &str,
+    policy: &crate::spec::Policy,
+) -> bool {
+    let lines: Vec<&str> = stdout
+        .lines()
+        .map(str::trim)
+        .filter(|line| !line.is_empty())
+        .collect();
+    if lines.is_empty() {
+        return false;
+    }
+    lines.iter().all(|line| {
+        let lowered = line.to_lowercase();
+        !policy
+            .not_found_exclusions
+            .iter()
+            .any(|excluded| lowered.contains(&excluded.to_lowercase()))
+            && cli
+                .not_found
+                .iter()
+                .any(|pattern| lowered.contains(&pattern.to_lowercase()))
+            && line_names_server(line, server_name)
+    })
+}
+
 fn expand_template(template: &[String], server: &Server) -> Vec<String> {
     let mut out = Vec::new();
     for token in template {
@@ -1203,11 +1277,19 @@ fn check_add_success(
     cli: &CliPolicy,
     server: &Server,
     host: &HostSpec,
+    binary_name: &str,
+    stage: &str,
 ) -> Result<()> {
-    if !run.success {
+    if !run.success() {
         return Err(Failure::new(
             Category::CommandFailed,
-            format!("{}: {} failed", host.id, cli.add.join(" ")),
+            format!(
+                "{}: {} {} {}",
+                host.id,
+                binary_name,
+                stage,
+                format_exit_status(run.status)
+            ),
         ));
     }
     if !faults::dropped("hermes") {
@@ -1222,6 +1304,15 @@ fn check_add_success(
         }
     }
     Ok(())
+}
+
+fn attach_retry_remove_context(mut failure: Failure, remove_note: Option<&str>) -> Failure {
+    let suffix = match remove_note {
+        Some(note) => format!("after {note}"),
+        None => "existing entry may have been removed".to_string(),
+    };
+    failure.message = format!("{} ({suffix})", failure.message);
+    failure
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -1254,28 +1345,52 @@ fn install_cli(
         ));
     }
     let first = run_cli(ctx, binary_path, &add_argv, cli.stdin.as_deref(), host)?;
-    if first.success && !contains_any(&first.combined, &cli.already_exists) {
-        check_add_success(&first, cli, server, host)?;
+    if first.success() && !contains_any(&first.combined, &cli.already_exists) {
+        check_add_success(&first, cli, server, host, binary_name, "add")?;
     } else if contains_any(&first.combined, &cli.already_exists) {
-        let _ = run_cli(ctx, binary_path, &remove_argv, None, host);
-        let retry = run_cli(ctx, binary_path, &add_argv, cli.stdin.as_deref(), host)?;
-        if retry.success && !contains_any(&retry.combined, &cli.already_exists) {
-            check_add_success(&retry, cli, server, host)?;
+        let remove_result = run_cli(ctx, binary_path, &remove_argv, None, host);
+        let remove_note = match &remove_result {
+            Ok(run) if run.success() => None,
+            Ok(run) => Some(format!("remove {}", format_exit_status(run.status))),
+            Err(_) => Some("remove failed to run".to_string()),
+        };
+        let retry = run_cli(ctx, binary_path, &add_argv, cli.stdin.as_deref(), host)
+            .map_err(|failure| attach_retry_remove_context(failure, remove_note.as_deref()))?;
+        if retry.success() && !contains_any(&retry.combined, &cli.already_exists) {
+            check_add_success(&retry, cli, server, host, binary_name, "retry add")
+                .map_err(|failure| attach_retry_remove_context(failure, remove_note.as_deref()))?;
         } else if contains_any(&retry.combined, &cli.already_exists) {
-            return Err(Failure::new(
-                Category::AlreadyExists,
-                format!("{}: server '{}' already exists", host.id, server.name),
-            ));
+            let detail = match remove_note {
+                Some(note) => format!(
+                    "{}: server '{}' already exists ({note})",
+                    host.id, server.name
+                ),
+                None => format!("{}: server '{}' already exists", host.id, server.name),
+            };
+            return Err(Failure::new(Category::AlreadyExists, detail));
         } else {
-            return Err(Failure::new(
-                Category::CommandFailed,
-                format!("{}: add failed", host.id),
+            return Err(attach_retry_remove_context(
+                Failure::new(
+                    Category::CommandFailed,
+                    format!(
+                        "{}: {} retry add {}",
+                        host.id,
+                        binary_name,
+                        format_exit_status(retry.status)
+                    ),
+                ),
+                remove_note.as_deref(),
             ));
         }
     } else {
         return Err(Failure::new(
             Category::CommandFailed,
-            format!("{}: add failed", host.id),
+            format!(
+                "{}: {} add {}",
+                host.id,
+                binary_name,
+                format_exit_status(first.status)
+            ),
         ));
     }
     let message = format!("installed {} via cli", host.id);
@@ -1322,18 +1437,27 @@ fn uninstall_cli(
         ));
     }
     let run = run_cli(ctx, binary_path, &remove_argv, None, host)?;
-    let (outcome, changed, message) = if run.success {
-        (
-            Outcome::Uninstalled,
-            true,
-            format!("uninstalled {} via cli", host.id),
-        )
+    let (outcome, changed, message) = if run.success() {
+        if matches_exit_zero_not_found(&run.stdout, cli, &server.name, &catalog.policy) {
+            (Outcome::Unchanged, false, format!("{} unchanged", host.id))
+        } else {
+            (
+                Outcome::Uninstalled,
+                true,
+                format!("uninstalled {} via cli", host.id),
+            )
+        }
     } else if matches_not_found(&run.combined, cli, &server.name, &catalog.policy) {
         (Outcome::Unchanged, false, format!("{} unchanged", host.id))
     } else {
         return Err(Failure::new(
             Category::CommandFailed,
-            format!("{}: remove failed", host.id),
+            format!(
+                "{}: {} remove {}",
+                host.id,
+                binary_name,
+                format_exit_status(run.status)
+            ),
         ));
     };
     Ok((
@@ -1394,4 +1518,138 @@ fn planned_target(ctx: &Context, host: &HostSpec, server: &Server) -> String {
         return display_command(&argv);
     }
     host.id.clone()
+}
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::*;
+    use std::collections::{hash_map::RandomState, BTreeMap};
+    use std::fs;
+    use std::hash::BuildHasher;
+    use std::os::unix::fs::PermissionsExt;
+
+    fn test_ctx(name: &str) -> (PathBuf, Context) {
+        let root = std::env::temp_dir().join(format!(
+            "mcpup-engine-test-{name}-{}-{:016x}",
+            std::process::id(),
+            RandomState::new().hash_one(name)
+        ));
+        let home = root.join("home");
+        let bin = root.join("bin");
+        fs::create_dir_all(&home).unwrap();
+        fs::create_dir_all(&bin).unwrap();
+        let mut env = BTreeMap::new();
+        env.insert("HOME".to_string(), home.to_string_lossy().into_owned());
+        env.insert("PATH".to_string(), bin.to_string_lossy().into_owned());
+        let ctx = Context::with_environment(home, env, root.clone());
+        (root, ctx)
+    }
+
+    fn write_script(path: &Path, body: &str) {
+        fs::write(path, body).unwrap();
+        fs::set_permissions(path, fs::Permissions::from_mode(0o755)).unwrap();
+    }
+
+    #[test]
+    fn auto_install_and_uninstall_skip_cli_only_hosts_without_binary_before_prompting() {
+        let (root, ctx) = test_ctx("auto-skip");
+        let catalog = Catalog::load().unwrap();
+        fs::create_dir_all(ctx.home.join(".claude")).unwrap();
+        fs::create_dir_all(ctx.home.join(".factory")).unwrap();
+        fs::write(ctx.home.join(".factory/mcp.json"), "{}\n").unwrap();
+
+        let server = Server::new("confer", "confer").with_args(vec!["mcp".into()]);
+        let opts = InstallOptions::new(server.clone(), HostSelector::Explicit(vec!["*".into()]))
+            .with_prompt(PromptPolicy::TerminalDefaultNo)
+            .with_assume_tty(true);
+        let mut io = CapturePromptIo {
+            input: "n\n".into(),
+            output: Vec::new(),
+        };
+        let report = install_server_with_prompt_io(&catalog, &ctx, &opts, &mut io).unwrap();
+        assert!(report.canceled);
+        assert_eq!(report.results.len(), 1);
+        assert_eq!(report.results[0].host, "droid");
+        assert!(io.output.iter().any(|line| line.contains("for droid?")));
+
+        fs::remove_dir_all(ctx.home.join(".factory")).unwrap();
+        let uninstall = uninstall_server(
+            &catalog,
+            &ctx,
+            &InstallOptions::new(server, HostSelector::Auto),
+        )
+        .unwrap();
+        assert!(uninstall.ok);
+        assert!(uninstall.results.is_empty());
+
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn cli_failure_diagnostics_include_status_and_retry_context_without_leaking_stderr() {
+        let (root, ctx) = test_ctx("cli-diag");
+        let catalog = Catalog::load().unwrap();
+        let bin = root.join("bin");
+        let claude = bin.join("claude");
+        let marker = root.join("removed");
+        write_script(&claude, "#!/bin/sh\necho 'SECRET_TOKEN_XYZ' >&2\nexit 7\n");
+
+        let server = Server::new("confer", "confer").with_args(vec!["mcp".into()]);
+        let report = install_server(
+            &catalog,
+            &ctx,
+            &InstallOptions::new(
+                server.clone(),
+                HostSelector::Explicit(vec!["claude".into()]),
+            ),
+        )
+        .unwrap();
+        let msg = report.results[0].message.as_deref().unwrap();
+        assert!(msg.contains("claude add exited with status 7"), "{msg}");
+        assert!(!msg.contains("SECRET_TOKEN_XYZ"), "{msg}");
+
+        write_script(
+            &claude,
+            &format!(
+                "#!/bin/sh\nif [ \"$2\" = \"add\" ]; then\n  if [ -f '{}' ]; then echo 'SECRET_RETRY' >&2; exit 9; fi\n  echo 'already exists' >&2; exit 1\nfi\n: > '{}'\nexit 0\n",
+                marker.display(),
+                marker.display()
+            ),
+        );
+        let retry = install_server(
+            &catalog,
+            &ctx,
+            &InstallOptions::new(
+                server.clone(),
+                HostSelector::Explicit(vec!["claude".into()]),
+            ),
+        )
+        .unwrap();
+        let retry_msg = retry.results[0].message.as_deref().unwrap();
+        assert!(
+            retry_msg.contains("retry add exited with status 9"),
+            "{retry_msg}"
+        );
+        assert!(retry_msg.contains("may have been removed"), "{retry_msg}");
+        assert!(!retry_msg.contains("SECRET_RETRY"), "{retry_msg}");
+
+        write_script(
+            &claude,
+            "#!/bin/sh\nif [ \"$2\" = \"add\" ]; then echo 'already exists' >&2; exit 1; fi\nexit 5\n",
+        );
+        let stuck = install_server(
+            &catalog,
+            &ctx,
+            &InstallOptions::new(server, HostSelector::Explicit(vec!["claude".into()])),
+        )
+        .unwrap();
+        assert_eq!(stuck.results[0].error, Some(Category::AlreadyExists));
+        let stuck_msg = stuck.results[0].message.as_deref().unwrap();
+        assert!(
+            stuck_msg.contains("remove exited with status 5"),
+            "{stuck_msg}"
+        );
+
+        let _ = fs::remove_dir_all(&root);
+    }
 }
